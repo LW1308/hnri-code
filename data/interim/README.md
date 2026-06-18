@@ -1,0 +1,1 @@
+This folder contains the interim results while data wrangling. From the raw data to the derived processed data, the state in between is saved here.

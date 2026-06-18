@@ -1,0 +1,48 @@
+# R / RStudio
+.Rhistory
+.RData
+.Ruserdata
+.RDataTmp
+.Rproj.user/
+
+# renv local files
+renv/library/
+renv/staging/
+
+# data (eBird and its derivatives need a double check)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/README.md
+!data/interim/README.md
+!data/processed/README.md
+
+# outputs
+outputs/figures/*
+outputs/tables/*
+outputs/models/*
+!outputs/figures/.gitkeep
+!outputs/tables/.gitkeep
+!outputs/models/.gitkeep
+
+# system files
+Thumbs.db
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
