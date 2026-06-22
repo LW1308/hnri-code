@@ -9,3 +9,6 @@ Here is a *[planned]* directory list of numbers in names.
 - 03; Analysis and comparison, the scripts recorded in this folder are used to generate figure and table outputs. This contains comparison, validation, and other analysis.
 - 04; This folder contains miscellaneous results displayed in the model. **This folder does not really need the result of model fitting, it is generally used to make data description. However, 00 is still needed.**
 - E; This folder contains experiments/tests along the way. They do not directly generate results used in the paper. *Hopefully* it is deleted eventually before repo becomes public. 
+
+## Issues left
+0004 began using a dynamic directory, this should be propagated to other scripts at a proper time.
