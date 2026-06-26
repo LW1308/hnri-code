@@ -93,7 +93,7 @@ model_df2 <- model_df2 [c("grid_id", "year", "A_valid_km2", "n_events", "n_log",
 
 saveRDS(model_df2, file.path("data/processed/grid_and_counts/", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME, "model_df_pop_and_road.rds"))
 
-
+message("Pop data is involved and saved into new model_df, the sequence has been rearranged.")
 
 
 
