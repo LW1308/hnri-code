@@ -176,9 +176,6 @@ saveRDS(n2k_raw_yearly, paste0("data/interim/n2k_raw_yearly_", TAG_COUNTRY, "_10
 
 
 # 5) Gaussian filtering weight related definitions --------------------------------------
-
-library(Matrix)
-
 # This is manually set, the same number of TAG_RESOLUTION by METER
 CELL_M <- 5000 # 5km grid
 
@@ -354,7 +351,7 @@ model_df2 <- model_df |>
 
 saveRDS(
   model_df2,
-  paste0("data/processed/model_df_with_n2k_pop_road", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds")
+  paste0("data/processed/grid_and_counts/SWE/5km/2016-2025/model_df_with_n2k_pop_road", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds")
 )
 
 # The end
