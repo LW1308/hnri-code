@@ -6,6 +6,8 @@
 # The result is based on 5km resolution, 2016-2025
 # and all covariates with scale(log1p()) on everything, but 
 # super_reporters are not included. (interaction no these processing).
+
+# Pay attention to the used Gaussian filter, here it is based on rho=1 radius=3 
 # NegativeBinomial
 #
 # PS: inlabru will not automatically do z-score 
@@ -58,6 +60,9 @@ gc()
 
 # 4) Setting up the model for the preliminary examination -------------------------------
 # Manually setting up and comparison
+# Keep repeating 4) with different configurations to obtain different result of each combination 
+# Here results are manually recorded in the logs/MANUAL_log_0101.txt
+
 cmp_M <- ~
   Intercept(1) + 
   beta_pop_den(pop_den_in, model = "linear") + 
@@ -65,14 +70,16 @@ cmp_M <- ~
   beta_n2k(n2k_gauss_in, model = "linear") + #This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") + 
   area_off(log_A, model = "offset") + 
-  spatial(grid_id, model = "besag", graph = adj_mat) + #besag/bym/bym2
-  time(year, model = "ar1") #ar1/rw1/rw2/iid
+  spatial(grid_id, model = "bym2", graph = adj_mat) + #besag/bym/bym2
+  time(year, model = "iid") #ar1/rw1/rw2/iid
 
 obs_M <- bru_obs(
   formula = n_events ~ .,
   family = "nbinomial",
   data = model_df2
 )
+
+#Global inlabru setting; more threads and stuff
 
 fit_M <- bru(
   components = cmp_M,
@@ -84,7 +91,7 @@ fit_M <- bru(
 )
 summary(fit_M)
 
-
+# In the following experiments S3T2 is selected. For both with and without super_reporters
 
 
 

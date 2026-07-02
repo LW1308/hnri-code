@@ -9,6 +9,9 @@
 renv/library/
 renv/staging/
 
+# logs, they are quite temporary
+logs/
+
 # data (eBird and its derivatives need a double check)
 data/raw/*
 data/interim/*

@@ -183,7 +183,7 @@ CELL_M <- 5000 # 5km grid
 
 make_gaussian_weight_table <- function(grid_sf,
                                        cell_m,
-                                       rho_mult = 2,
+                                       rho_mult = 1,
                                        radius_mult = 3,
                                        id_col = "grid_id") {
   stopifnot(inherits(grid_sf, "sf"))
@@ -240,7 +240,7 @@ make_gaussian_weight_table <- function(grid_sf,
 gaussian_weights <- make_gaussian_weight_table(
   grid_sf = grid_use,
   cell_m = CELL_M,
-  rho_mult = 2,
+  rho_mult = 1,
   radius_mult = 3,
   id_col = "grid_id"
 ) # these weights are only related to the grid definition
@@ -249,7 +249,7 @@ gaussian_weights <- make_gaussian_weight_table(
 
 saveRDS(
   gaussian_weights,
-  paste0("data/interim/gaussian_weights_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho2_radius3.rds")
+  paste0("data/interim/gaussian_weights_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho1_radius3.rds")
 )
 
 # 7) Gaussian filtering definition ------------------------------
@@ -299,7 +299,7 @@ n2k_filtered_yearly <- apply_gaussian_filter_to_yearly_covariate(
 
 saveRDS(
   n2k_filtered_yearly,
-  paste0("data/interim/n2k_filtered_yearly_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho2_radius3_", TAG_TIME, ".rds")
+  paste0("data/interim/n2k_filtered_yearly_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho1_radius3_", TAG_TIME, ".rds")
 )
 
 n2k_covariates_yearly <- n2k_raw_yearly |>
@@ -319,12 +319,13 @@ n2k_covariates_yearly <- n2k_covariates_yearly |>
 
 saveRDS(
   n2k_covariates_yearly,
-  paste0("data/interim/n2k_covariates_yearly_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho2_radius3_", TAG_TIME, ".rds")
+  paste0("data/interim/n2k_covariates_yearly_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_rho1_radius3_", TAG_TIME, ".rds")
 )
 
 # 8) Join the n2k related covariates into model_df -----------------------------
 # Load the latest model_df first
 # add n2k related info and then save it 
+# PAY ATTENTION TO THE USED KERNEL PARAMETERS
 
 model_df <- readRDS(file.path(grid_path, "model_df_pop_and_road.rds"))
 model_df2 <- model_df |>
