@@ -164,7 +164,7 @@ obs_M2 <- bru_obs(
     INLA::inla.mdata(
       cbind(n_events, 1),
       cbind(1, pop_den_in)
-    ) ~ .,
+    ) ~ ., # 2 predictor source: 1st ~ . means all components defined; 2nd simple predictor (1,pop_den_in\?)
   family = "0nbinomial",
   data = model_df2,
   control.family = list(
@@ -205,10 +205,7 @@ cat("\nFixed effects:\n")
 print(fit_M1$summary.fixed)
 cat("\nHyperparameters:\n")
 print(fit_M1$summary.hyperpar)
-cat("\nDIC:\n")
-print(fit_M1$dic)
-cat("\nWAIC:\n")
-print(fit_M1$waic)
+
 sink()
 
 sink(file.path(output_path, "summary_M2_ZINB_S3T2_inlabru.txt"))
@@ -221,10 +218,7 @@ cat("\nFixed effects:\n")
 print(fit_M2$summary.fixed)
 cat("\nHyperparameters:\n")
 print(fit_M2$summary.hyperpar)
-cat("\nDIC:\n")
-print(fit_M2$dic)
-cat("\nWAIC:\n")
-print(fit_M2$waic)
+
 sink()
 
 gc()
