@@ -114,7 +114,9 @@ model_df2 <- model_df |>
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     
     road_den_in = as.numeric(scale(log1p(road_density))),
-    n2k_gauss_in = as.numeric(scale(n2k_gauss_log))
+    n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
+    spatial_id = match(grid_id, grid_used$grid_id), # adapted for base INLA, adj_mat and grid_used should have same row order
+    year_id = as.integer(factor(year, levels = sort(unique(year)))) # safer temporal index for rw1
   )
 
 
@@ -156,8 +158,8 @@ formula_M1 <- INLA::inla.mdata(
   n2k_gauss_in +
   int_pop_road +
   offset(log_A) +
-  f(grid_id, model = "bym2", graph = adj_mat) +
-  f(year, model = "rw1")
+  f(spatial_id, model = "bym2", graph = adj_mat) +
+  f(year_id, model = "rw1")
 
 
 fit_M1 <- read_or_build(
@@ -205,8 +207,8 @@ formula_M2 <- INLA::inla.mdata(
   int_pop_road +
   super_reporters +
   offset(log_A) +
-  f(grid_id, model = "bym2", graph = adj_mat) +
-  f(year, model = "rw1")
+  f(spatial_id, model = "bym2", graph = adj_mat) +
+  f(year_id, model = "rw1")
 
 fit_M2 <- read_or_build(
   file.path(output_path, "fit_M2_ZINB_S3T2_INLA.rds"),
