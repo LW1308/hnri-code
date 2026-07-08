@@ -153,8 +153,8 @@ cmp_M2 <- ~
   beta_pop_den(pop_den_in, model = "linear") +
   beta_road_den(road_den_in, model = "linear") +
   beta_n2k(n2k_gauss_in, model = "linear") + # This is Gaussian filtered n2k
-  beta_pop_road_inter(int_pop_road, model = "linear") +
-  beta_dist_entropy(super_reporters, model = "linear") +
+  beta_pop_road_inter(int_pop_road, model = "linear") + 
+  beta_dist_entropy(super_reporters, model = "linear") + 
   area_off(log_A, model = "offset") +
   spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
   time(year, model = "rw1") # rw1 = T2

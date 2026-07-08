@@ -70,8 +70,8 @@ cmp_M <- ~
   beta_n2k(n2k_gauss_in, model = "linear") + #This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") + 
   area_off(log_A, model = "offset") + 
-  spatial(grid_id, model = "bym2", graph = adj_mat) + #besag/bym/bym2
-  time(year, model = "iid") #ar1/rw1/rw2/iid
+  spatial(grid_id, model = "besag", graph = adj_mat) + #besag/bym/bym2
+  time(year, model = "ar1") #ar1/rw1/rw2/iid
 
 obs_M <- bru_obs(
   formula = n_events ~ .,
