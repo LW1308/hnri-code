@@ -72,7 +72,7 @@ model_grid <- expand.grid(
   stringsAsFactors = FALSE
 ) # a "grid" of models
 
-out_dir <- file.path("logs", "preliminary_comparison")
+out_dir <- file.path("logs", "preliminary_comparison") # storing the preliminary results(everything) in a temporary dir
 fit_dir <- file.path(out_dir, "fits") # solidify the fitting results
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

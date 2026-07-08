@@ -56,7 +56,8 @@ model_df2 <- model_df |>
     log_A = as.numeric(log1p(A_valid_km2)),
     pop_den_in = as.numeric(scale(log1p(pop_density))), #used in both NB part and extra zero part
     road_den_in = as.numeric(scale(log1p(road_density))),
-    n2k_gauss_in = as.numeric(scale(n2k_gauss_log))
+    n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
+    super_reporters_in = as.numeric(scale(super_reporters))
   )
 
 cat("INLA version:\n")
@@ -154,7 +155,7 @@ cmp_M2 <- ~
   beta_road_den(road_den_in, model = "linear") +
   beta_n2k(n2k_gauss_in, model = "linear") + # This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") + 
-  beta_dist_entropy(super_reporters, model = "linear") + 
+  beta_dist_entropy(super_reporters_in, model = "linear") + 
   area_off(log_A, model = "offset") +
   spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
   time(year, model = "rw1") # rw1 = T2

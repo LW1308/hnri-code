@@ -116,8 +116,9 @@ model_df2 <- model_df |>
     road_den_in = as.numeric(scale(log1p(road_density))),
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
     spatial_id = match(grid_id, grid_used$grid_id), # adapted for base INLA, adj_mat and grid_used should have same row order
-    year_id = as.integer(factor(year, levels = sort(unique(year)))) # safer temporal index for rw1
-  )
+    year_id = as.integer(factor(year, levels = sort(unique(year)))), # safer temporal index for rw1
+    super_reporters_in = as.numeric(scale(super_reporters))
+    )
 
 
 # 3) Adjacency matrix ----------------------------------------------------
@@ -205,7 +206,7 @@ formula_M2 <- INLA::inla.mdata(
   road_den_in +
   n2k_gauss_in +
   int_pop_road +
-  super_reporters +
+  super_reporters_in +
   offset(log_A) +
   f(spatial_id, model = "bym2", graph = adj_mat) +
   f(year_id, model = "rw1")

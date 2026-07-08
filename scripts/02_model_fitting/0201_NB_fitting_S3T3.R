@@ -1,7 +1,7 @@
 ##############################################################
-# 0201_NB_fitting_S3T2.R
+# 0201_NB_fitting_S3T3.R
 #
-# This is the model fitting with random effects S3T2
+# This is the model fitting with random effects S3T3
 # Fitted model will be saved
 # Gaussian kernel with coeff rho = 1, radius = 3 is
 # applied to the n2k covariate By default
@@ -65,7 +65,7 @@ cmp_M1 <- ~
   beta_pop_road_inter(int_pop_road, model = "linear") + 
   area_off(log_A, model = "offset") + 
   spatial(grid_id, model = "bym2", graph = adj_mat) + #bym2 = S3
-  time(year, model = "rw1") #rw1 = T2
+  time(year, model = "rw2") #rw2 = T3
 
 obs_M1 <- bru_obs(
   formula = n_events ~ .,
@@ -76,7 +76,7 @@ obs_M1 <- bru_obs(
 #Global inlabru setting; more threads and stuff
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_NB_S3T2.rds"),
+  file.path(output_path, "fit_M1_NB_S3T3.rds"),
   builder = function(){
     bru(
       components = cmp_M1,
@@ -100,7 +100,7 @@ cmp_M2 <- ~
   beta_dist_entropy(super_reporters, model = "linear") +
   area_off(log_A, model = "offset") + 
   spatial(grid_id, model = "bym2", graph = adj_mat) + #bym2 = S3
-  time(year, model = "rw1") #rw1 = T2
+  time(year, model = "rw2") #rw2 = T3
 
 obs_M2 <- bru_obs(
   formula = n_events ~ .,
@@ -109,7 +109,7 @@ obs_M2 <- bru_obs(
 )
 
 fit_M2 <- read_or_build(
-  file.path(output_path, "fit_M2_NB_S3T2.rds"),
+  file.path(output_path, "fit_M2_NB_S3T3.rds"),
   builder = function(){
     bru(
       components = cmp_M2,
@@ -124,7 +124,7 @@ fit_M2 <- read_or_build(
 summary(fit_M2)
 
 gc()
-message("Model fitting of Negative binomial family has been finished, random effects S3T2")
+message("Model fitting of Negative binomial family has been finished, random effects S3T3")
 
 
 
