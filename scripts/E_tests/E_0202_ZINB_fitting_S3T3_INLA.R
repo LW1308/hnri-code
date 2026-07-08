@@ -1,10 +1,10 @@
 ##############################################################
-# 0202_ZINB_fitting_S3T2.R
+# 0202_ZINB_fitting_S3T3.R
 #
 # THIS IS THE ATTEMPT THROUGH INLA DIRECTLY
 ###############################################################
 ################################################################
-# This is the model fitting with random effects S3T2
+# This is the model fitting with random effects S3T3
 # Fitted model will be saved
 # Gaussian kernel with coeff rho = 1, radius = 3 is
 # applied to the n2k covariate By default
@@ -116,7 +116,7 @@ model_df2 <- model_df |>
     road_den_in = as.numeric(scale(log1p(road_density))),
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
     spatial_id = match(grid_id, grid_used$grid_id), # adapted for base INLA, adj_mat and grid_used should have same row order
-    year_id = as.integer(factor(year, levels = sort(unique(year)))), # safer temporal index for rw1
+    year_id = as.integer(factor(year, levels = sort(unique(year)))), # safer temporal index for rw2
     super_reporters_in = as.numeric(scale(super_reporters))
     )
 
@@ -144,7 +144,7 @@ gc()
 #     beta_pop_road_inter * int_pop_road +
 #     log_A +
 #     spatial BYM2 +
-#     time RW1
+#     time RW2
 #
 # Extra-zero part:
 #   logit(pi_i) = gamma_0 + gamma_1 * pop_den_in
@@ -160,11 +160,11 @@ formula_M1 <- INLA::inla.mdata(
   int_pop_road +
   offset(log_A) +
   f(spatial_id, model = "bym2", graph = adj_mat) +
-  f(year_id, model = "rw1")
+  f(year_id, model = "rw2")
 
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_ZINB_S3T2_INLA.rds"),
+  file.path(output_path, "fit_M1_ZINB_S3T3_INLA.rds"),
   builder = function() {
     INLA::inla(
       formula = formula_M1,
@@ -192,7 +192,7 @@ summary(fit_M1)
 # 5) Fitting with super_reporters M2 ------------------------------------------
 #
 # NB mean part:
-#   same as M1, plus super_reporters
+#   same as M1, plus super_reporters_in
 #
 # Extra-zero part:
 #   logit(pi_i) = gamma_0 + gamma_1 * pop_den_in
@@ -209,10 +209,10 @@ formula_M2 <- INLA::inla.mdata(
   super_reporters_in +
   offset(log_A) +
   f(spatial_id, model = "bym2", graph = adj_mat) +
-  f(year_id, model = "rw1")
+  f(year_id, model = "rw2")
 
 fit_M2 <- read_or_build(
-  file.path(output_path, "fit_M2_ZINB_S3T2_INLA.rds"),
+  file.path(output_path, "fit_M2_ZINB_S3T3_INLA.rds"),
   builder = function() {
     INLA::inla(
       formula = formula_M2,
@@ -239,8 +239,8 @@ summary(fit_M2)
 
 # 6) Save text summaries -------------------------------------------------
 
-sink(file.path(output_path, "summary_M1_ZINB_S3T2_INLA.txt"))
-cat("M1 ZINB S3T2 INLA\n\n")
+sink(file.path(output_path, "summary_M1_ZINB_S3T3_INLA.txt"))
+cat("M1 ZINB S3T3 INLA\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -256,8 +256,8 @@ print(fit_M1$summary.hyperpar)
 
 sink()
 
-sink(file.path(output_path, "summary_M2_ZINB_S3T2_INLA.txt"))
-cat("M2 ZINB S3T2 INLA\n\n")
+sink(file.path(output_path, "summary_M2_ZINB_S3T3_INLA.txt"))
+cat("M2 ZINB S3T3 INLA\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -275,7 +275,7 @@ sink()
 
 gc()
 
-message("Model fitting of ZINB family has been finished, random effects S3T2, INLA version")
+message("Model fitting of ZINB family has been finished, random effects S3T3, INLA version")
 
 
 

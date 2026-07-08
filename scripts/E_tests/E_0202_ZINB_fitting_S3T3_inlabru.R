@@ -1,10 +1,10 @@
 ##############################################################
-# 0202_ZINB_fitting_S3T2.R
+# 0202_ZINB_fitting_S3T3.R
 #
 # THIS IS THE ATTEMPT THROUGH INLABRU
 ###############################################################
 ################################################################
-# This is the model fitting with random effects S3T2
+# This is the model fitting with random effects S3T3
 # Fitted model will be saved
 # Gaussian kernel with coeff rho = 1, radius = 3 is
 # applied to the n2k covariate By default
@@ -102,7 +102,7 @@ cmp_M1 <- ~
   beta_pop_road_inter(int_pop_road, model = "linear") +
   area_off(log_A, model = "offset") +
   spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
-  time(year, model = "rw1") # rw1 = T2
+  time(year, model = "rw2") # rw2 = T3
 
 obs_M1 <- bru_obs(
   formula =
@@ -119,7 +119,7 @@ obs_M1 <- bru_obs(
 )
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_ZINB_S3T2_inlabru.rds"),
+  file.path(output_path, "fit_M1_ZINB_S3T3_inlabru.rds"),
   builder = function() {
     bru(
       components = cmp_M1,
@@ -144,7 +144,7 @@ summary(fit_M1)
 # 4) Fitting with super_reporters M2 ------------------------------------------
 #
 # NB mean part:
-#   same as M1, plus beta_dist_entropy * super_reporters
+#   same as M1, plus beta_dist_entropy * super_reporters_in
 #
 # Extra-zero part:
 #   logit(pi_i) = gamma_0 + gamma_1 * pop_den_in
@@ -158,7 +158,7 @@ cmp_M2 <- ~
   beta_dist_entropy(super_reporters_in, model = "linear") + 
   area_off(log_A, model = "offset") +
   spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
-  time(year, model = "rw1") # rw1 = T2
+  time(year, model = "rw2") # rw2 = T3
 
 obs_M2 <- bru_obs(
   formula =
@@ -175,7 +175,7 @@ obs_M2 <- bru_obs(
 )
 
 fit_M2 <- read_or_build(
-  file.path(output_path, "fit_M2_ZINB_S3T2_inlabru.rds"),
+  file.path(output_path, "fit_M2_ZINB_S3T3_inlabru.rds"),
   builder = function() {
     bru(
       components = cmp_M2,
@@ -196,8 +196,8 @@ fit_M2 <- read_or_build(
 summary(fit_M2)
 
 # 5) save text summaries --------------------------
-sink(file.path(output_path, "summary_M1_ZINB_S3T2_inlabru.txt"))
-cat("M1 ZINB S3T2 inlabru\n\n")
+sink(file.path(output_path, "summary_M1_ZINB_S3T3_inlabru.txt"))
+cat("M1 ZINB S3T3 inlabru\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -209,8 +209,8 @@ print(fit_M1$summary.hyperpar)
 
 sink()
 
-sink(file.path(output_path, "summary_M2_ZINB_S3T2_inlabru.txt"))
-cat("M2 ZINB S3T2 inlabru\n\n")
+sink(file.path(output_path, "summary_M2_ZINB_S3T3_inlabru.txt"))
+cat("M2 ZINB S3T3 inlabru\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -224,7 +224,7 @@ sink()
 
 gc()
 
-message("Model fitting of ZINB family has been finished, random effects S3T2, inlabru version")
+message("Model fitting of ZINB family has been finished, random effects S3T3, inlabru version")
 
 
 
