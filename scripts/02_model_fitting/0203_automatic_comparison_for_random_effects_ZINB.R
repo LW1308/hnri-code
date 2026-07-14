@@ -124,7 +124,7 @@ for (i in seq_len(nrow(model_grid))) {
       beta_road_den(road_den_in, model = "linear") +
       beta_n2k(n2k_gauss_in, model = "linear") +
       beta_pop_road_inter(int_pop_road, model = "linear") +
-      beta_super_reporters_binary(super_reporters_binary, model = "linear")
+      beta_super_reporters_binary(super_reporters_binary, model = "linear") +
       area_off(log_A, model = "offset") +
       spatial(grid_id, model = .(spatial_i), graph = adj_mat) +
       time(year, model = .(time_i))
