@@ -43,7 +43,12 @@ model_df2 <- model_df |>
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     road_den_in = as.numeric(scale(log1p(road_density))),
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
-    super_reporters_in = as.numeric(scale(super_reporters))
+    super_reporters_in = as.numeric(scale(super_reporters)),
+    super_reporters_binary = if_else(
+      super_reporters == 0,
+      0,
+      1
+    )
   )
 
 # 3) Adjacency matrix ----------------------------------------------------
@@ -125,6 +130,44 @@ fit_M2 <- read_or_build(
 summary(fit_M2)
 
 gc()
+
+# 5) Fitting with super_reporters_binary, new M2 (here I use M2 again to match up M2 with ZINB)------------------------------------------
+cmp_M2 <- ~
+  Intercept(1) + 
+  beta_pop_den(pop_den_in, model = "linear") + 
+  beta_road_den(road_den_in, model = "linear") + 
+  beta_n2k(n2k_gauss_in, model = "linear") + #This is Gaussian filtered n2k
+  beta_pop_road_inter(int_pop_road, model = "linear") + 
+  beta_super_reporters_binary(super_reporters_binary, model = "linear") +
+  area_off(log_A, model = "offset") + 
+  spatial(grid_id, model = "bym2", graph = adj_mat) + #bym2 = S3
+  time(year, model = "rw2") #rw2 = T3
+
+obs_M2 <- bru_obs(
+  formula = n_events ~ .,
+  family = "nbinomial",
+  data = model_df2
+)
+
+fit_M2 <- read_or_build(
+  file.path(output_path, "fit_M2_NB_S3T3_binary.rds"),
+  builder = function(){
+    bru(
+      components = cmp_M2,
+      obs_M2, 
+      options = list(
+        control.compute = list(dic = TRUE, waic = TRUE, cpo = TRUE),
+        control.predictor = list(compute = TRUE)
+      )
+    )
+  }
+)
+summary(fit_M2)
+
+
+
+
+
 message("Model fitting of Negative binomial family has been finished, random effects S3T3")
 
 
