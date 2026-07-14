@@ -62,7 +62,7 @@ model_df2 <- model_df |>
       super_reporters == 0,
       0, 
       1
-    )
+    ) # now this is the binary super reporters, 0 is 0, otherwise 1.
   )
 
 cat("INLA version:\n")

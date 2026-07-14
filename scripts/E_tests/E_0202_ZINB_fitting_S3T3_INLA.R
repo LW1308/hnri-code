@@ -3,7 +3,7 @@
 #
 # THIS IS THE ATTEMPT THROUGH INLA DIRECTLY
 ###############################################################
-################################################################
+###############data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAWElEQVR42mNgGPTAxsZmJsVqQApgmGw1yApwKcQiT7phRBuCzzCSDSHGMKINIeDNmWQlA2IigKJwIssQkHdINgxfmBBtGDEBS3KCxBc7pMQgMYE5c/AXPwAwSX4lV3pTWwAAAABJRU5ErkJggg==#################################################
 # This is the model fitting with random effects S3T3
 # Fitted model will be saved
 # Gaussian kernel with coeff rho = 1, radius = 3 is
@@ -117,8 +117,13 @@ model_df2 <- model_df |>
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
     spatial_id = match(grid_id, grid_used$grid_id), # adapted for base INLA, adj_mat and grid_used should have same row order
     year_id = as.integer(factor(year, levels = sort(unique(year)))), # safer temporal index for rw2
-    super_reporters_in = as.numeric(scale(super_reporters))
-    )
+    super_reporters_in = as.numeric(scale(super_reporters)),
+    super_reporters_binary = if_else(
+      super_reporters == 0,
+      0,
+      1
+    ) # changed into a binary input 0 or everything else -> 1
+  )
 
 
 # 3) Adjacency matrix ----------------------------------------------------
@@ -206,7 +211,7 @@ formula_M2 <- INLA::inla.mdata(
   road_den_in +
   n2k_gauss_in +
   int_pop_road +
-  super_reporters_in +
+  super_reporters_binary +
   offset(log_A) +
   f(spatial_id, model = "bym2", graph = adj_mat) +
   f(year_id, model = "rw2")
