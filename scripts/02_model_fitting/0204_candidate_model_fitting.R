@@ -133,7 +133,7 @@ obs_M1 <- bru_obs(
 )
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_ZINB_S3T2_inlabru.rds"),
+  file.path(output_path, "fit_M1_ZINB_S3T2.rds"),
   builder = function() {
     bru(
       components = cmp_M1,
