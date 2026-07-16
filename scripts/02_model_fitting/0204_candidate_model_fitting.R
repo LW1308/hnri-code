@@ -35,6 +35,17 @@ model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TA
 adj_dir <- file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 
+adj_mat <- read_or_build(
+  paste0(adj_dir, "/adjacency_mat.rds"),
+  builder = function() {
+    nb <- poly2nb(grid_used, queen = TRUE)
+    adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
+    Matrix(adj, sparse = TRUE)
+  }
+)
+
+gc()
+
 output_path <- file.path("outputs/models", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 dir.create(output_path, showWarnings = FALSE, recursive = TRUE)
 
