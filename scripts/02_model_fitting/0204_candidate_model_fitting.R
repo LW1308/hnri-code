@@ -35,6 +35,8 @@ model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TA
 adj_dir <- file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 
+output_path <- file.path("outputs/models", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
+dir.create(output_path, showWarnings = FALSE, recursive = TRUE)
 
 # 2) Reuse the model fitted in 0203 ---------------------------------------------
 # directly from 0203
@@ -102,6 +104,8 @@ cmp_M1 <- ~
   area_off(log_A, model = "offset") +
   spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
   time(year, model = "rw1") # rw1 = T2
+
+# S3T2 is the best specification of random effects, based on ZINB 5km SWE 2016-2025
 
 obs_M1 <- bru_obs(
   formula =
