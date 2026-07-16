@@ -10,6 +10,7 @@
 # Pay attention to the used Gaussian filter, here it is based on rho=1 radius=3 
 # NegativeBinomial
 #
+# 0204 will reuse some results from 0203, SO FAR NAMES NOT SPECIFIED BY Resolution etc.
 #
 # This is for the second round of random effect selection
 #################################################
