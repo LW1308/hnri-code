@@ -132,9 +132,12 @@ observed_ecdf <- prepare_observed_ecdf_data(
 )
 
 # 5) Plot -------------------------------------------
+ECDF_CUTOFF <- 20
+
 p_ecdf <- plot_mean_ecdf_comparison(
   mean_draws = mean_draws,
-  observed_data <- observed_ecdf,
+  observed_data = observed_ecdf,
+  x_cutoff = ECDF_CUTOFF,
   free_x = FALSE #use the same x axis -> choose FALSE
 )
 
@@ -145,7 +148,7 @@ print(p_ecdf)
 ggplot2::ggsave(
   filename = file.path(
     figure_dir,
-    "ecdf_observed_vs_fitted_means.png"
+    paste0("ecdf_observed_vs_fitted_means_cutoff_",ECDF_CUTOFF,".png")
   ),
   plot = p_ecdf,
   width = 10,

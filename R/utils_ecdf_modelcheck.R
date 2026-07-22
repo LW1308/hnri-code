@@ -218,16 +218,48 @@ prepare_observed_ecdf_data <- function(
 
 # 5) Plot fitted mean ECDFs and the observed ECDF, 100 fitted-mean by default ---------
 plot_mean_ecdf_comparison <- function(
-  mean_draws,
-  observed_data,
-  prediction_alpha = 0.12,
-  prediction_linewidth = 0.35,
-  observed_linewidth = 1.1,
-  free_x = FALSE # by default we use the fixed x axis for all models considered
-){
+    mean_draws,
+    observed_data,
+    x_cutoff = NULL,
+    prediction_alpha = 0.12,
+    prediction_linewidth = 0.35,
+    observed_linewidth = 1.1,
+    free_x = FALSE # by default we use the fixed x axis for all models considered
+) {
+  
+  # keep only finite values first
+  mean_draws_use <- mean_draws |>
+    dplyr::filter(is.finite(fitted_mean))
+  
+  observed_data_use <- observed_data |>
+    dplyr::filter(is.finite(observed))
+  
+  # truncate if user provides cutoff
+  if (!is.null(x_cutoff)) {
+    mean_draws_use <- mean_draws_use |>
+      dplyr::filter(fitted_mean <= x_cutoff)
+    
+    observed_data_use <- observed_data_use |>
+      dplyr::filter(observed <= x_cutoff)
+  }
+  
+  subtitle_text <- paste0(
+    "Thin lines: posterior draws of unit-level fitted means; ",
+    "thick line: observed counts"
+  )
+  
+  if (!is.null(x_cutoff)) {
+    subtitle_text <- paste0(
+      subtitle_text,
+      ". Only values <= ",
+      x_cutoff,
+      " are used to construct the ECDF."
+    )
+  }
+  
   ggplot2::ggplot() +
     ggplot2::stat_ecdf(
-      data = mean_draws,
+      data = mean_draws_use,
       ggplot2::aes(
         x = fitted_mean,
         group = interaction(model, draw)
@@ -238,7 +270,7 @@ plot_mean_ecdf_comparison <- function(
       pad = TRUE
     ) +
     ggplot2::stat_ecdf(
-      data = observed_data,
+      data = observed_data_use,
       ggplot2::aes(
         x = observed,
         group = model
@@ -255,52 +287,19 @@ plot_mean_ecdf_comparison <- function(
       x = "Count / fitted conditional mean",
       y = "Empirical cumulative probability",
       title = "Observed counts and posterior draws of fitted means",
-      subtitle = paste0(
-        "Thin lines: posterior draws of unit-level fitted means; ",
-        "thick line: observed counts"
-      )
+      subtitle = subtitle_text,
+      caption = if (!is.null(x_cutoff)) {
+        paste0("ECDF truncation cutoff: ", x_cutoff)
+      } else {
+        NULL
+      }
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
       strip.text = ggplot2::element_text(face = "bold")
     )
-  
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
