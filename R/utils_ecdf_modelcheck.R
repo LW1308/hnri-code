@@ -224,18 +224,51 @@ plot_mean_ecdf_comparison <- function(
     prediction_alpha = 0.12,
     prediction_linewidth = 0.35,
     observed_linewidth = 1.1,
-    free_x = FALSE # by default we use the fixed x axis for all models considered
+    free_x = FALSE
 ) {
   
-  # keep only finite values first
+  # Rebuild model identifiers as clean character vectors
+  mean_model <- if (is.factor(mean_draws$model)) {
+    levels(mean_draws$model)[unclass(mean_draws$model)]
+  } else {
+    as.character(mean_draws$model)
+  }
+  
+  observed_model <- if (is.factor(observed_data$model)) {
+    levels(observed_data$model)[unclass(observed_data$model)]
+  } else {
+    as.character(observed_data$model)
+  }
+  
   mean_draws_use <- mean_draws |>
-    dplyr::filter(is.finite(fitted_mean))
+    dplyr::mutate(
+      model = mean_model,
+      draw = as.integer(draw)
+    ) |>
+    dplyr::filter(
+      is.finite(fitted_mean),
+      !is.na(model),
+      !is.na(draw)
+    )
   
   observed_data_use <- observed_data |>
-    dplyr::filter(is.finite(observed))
+    dplyr::mutate(
+      model = observed_model
+    ) |>
+    dplyr::filter(
+      is.finite(observed),
+      !is.na(model)
+    )
   
-  # truncate if user provides cutoff
   if (!is.null(x_cutoff)) {
+    if (
+      length(x_cutoff) != 1L ||
+      !is.numeric(x_cutoff) ||
+      !is.finite(x_cutoff)
+    ) {
+      stop("x_cutoff must be one finite numeric value.")
+    }
+    
     mean_draws_use <- mean_draws_use |>
       dplyr::filter(fitted_mean <= x_cutoff)
     
@@ -251,9 +284,9 @@ plot_mean_ecdf_comparison <- function(
   if (!is.null(x_cutoff)) {
     subtitle_text <- paste0(
       subtitle_text,
-      ". Only values <= ",
+      ". ECDFs are conditional on values <= ",
       x_cutoff,
-      " are used to construct the ECDF."
+      "."
     )
   }
   
@@ -262,7 +295,7 @@ plot_mean_ecdf_comparison <- function(
       data = mean_draws_use,
       ggplot2::aes(
         x = fitted_mean,
-        group = interaction(model, draw)
+        group = paste(model, draw, sep = "_")
       ),
       colour = "grey45",
       alpha = prediction_alpha,
@@ -280,7 +313,7 @@ plot_mean_ecdf_comparison <- function(
       pad = TRUE
     ) +
     ggplot2::facet_wrap(
-      ~ model,
+      ggplot2::vars(model),
       scales = if (free_x) "free_x" else "fixed"
     ) +
     ggplot2::labs(
@@ -289,7 +322,7 @@ plot_mean_ecdf_comparison <- function(
       title = "Observed counts and posterior draws of fitted means",
       subtitle = subtitle_text,
       caption = if (!is.null(x_cutoff)) {
-        paste0("ECDF truncation cutoff: ", x_cutoff)
+        paste0("Truncation cutoff: ", x_cutoff)
       } else {
         NULL
       }
@@ -300,7 +333,6 @@ plot_mean_ecdf_comparison <- function(
       strip.text = ggplot2::element_text(face = "bold")
     )
 }
-
 
 
 
