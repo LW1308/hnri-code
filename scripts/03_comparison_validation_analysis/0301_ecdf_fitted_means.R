@@ -14,7 +14,7 @@ suppressPackageStartupMessages({
 })
 
 source("R/utils_io.R")
-source("R/utils_ecdf_means.R")
+source("R/utils_ecdf_modelcheck.R")
 
 TAG_COUNTRY <- "SWE"
 TAG_RESOLUTION <- "5km"
