@@ -167,7 +167,7 @@ generate_mean_draws_all_models <- function(
   
   purrr::imap_dfr(
     model_specs,
-    funtion(spec, model_name){
+    function(spec, model_name){
       required_fields <- c("fit", "mean_formula")
       missing_fields <- setdiff(
         required_fields,
