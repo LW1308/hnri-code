@@ -65,17 +65,93 @@ fit_M1 <- readRDS(paste0("outputs/models/",TAG_COUNTRY,"/", TAG_RESOLUTION,"/", 
 fit_M2 <- readRDS(paste0("outputs/models/",TAG_COUNTRY,"/", TAG_RESOLUTION,"/", TAG_TIME, "/fit_M2_ZINB_S3T2_binary.rds"))
 
 
-# 2) Model specification
+# 2) Model specification --------------------------------
+model_specs <- list(
+  
+  M1 = list(
+    fit = fit_M1,
+    mean_formula = ~ exp(
+      Intercept +
+      beta_pop_den +
+      beta_road_den +
+      beta_n2k +
+      beta_pop_road_inter +
+      area_off +
+      spatial +
+      time
+    )
+  ),
+  
+  M2 = list(
+    fit = fit_M2,
+    mean_formula = ~ exp(
+      Intercept +
+        beta_pop_den +
+        beta_road_den +
+        beta_n2k +
+        beta_pop_road_inter +
+        beta_super_reporters_binary +
+        area_off +
+        spatial +
+        time
+    )
+  )
+)
 
+validate_unit_data(
+  newdata = model_df2,
+  id_cols = c("year", "grid_id"),
+  response_col = "n_events"
+)
 
+# 3) Generate 100 posterior draws for each model ----------------------------
 
+mean_draws <- read_or_build(
+  path = file.path(
+    output_dir,
+    "posterior_fitted_mean_draws.rds"
+  ),
+  builder = function() {
+    generate_mean_draws_all_models(
+      model_specs = model_specs,
+      newdata = model_df2,
+      n_draws = 100L,
+      seed = 20260722L,
+      id_cols = c("year", "grid_id")
+    )
+  }
+)
 
+# 4) Observed values ecdf prepaation ------------------------
 
+observed_ecdf <- prepare_observed_ecdf_data(
+  newdata = model_df,
+  model_names = names(model_specs),
+  response_col = "n_events",
+  id_cols = c("year", "grid_id")
+)
 
+# 5) Plot -------------------------------------------
+p_ecdf <- plot_mean_ecdf_comparison(
+  mean_draws = mean_draws,
+  observed_data <- observed_ecdf,
+  free_x = FALSE #use the same x axis -> choose FALSE
+)
 
+print(p_ecdf)
 
+# 6) Saving ------------------------------------------
 
-
+ggplot2::ggsave(
+  filename = file.path(
+    figure_dir,
+    "ecdf_observed_vs_fitted_means.png"
+  ),
+  plot = p_ecdf,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
 
 
 
