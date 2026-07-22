@@ -171,7 +171,7 @@ generate_mean_draws_all_models <- function(
       required_fields <- c("fit", "mean_formula")
       missing_fields <- setdiff(
         required_fields,
-        name(spec)
+        names(spec)
       )
       
       if(length(missing_fields) > 0L){
