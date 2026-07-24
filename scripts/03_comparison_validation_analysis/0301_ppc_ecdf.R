@@ -157,7 +157,8 @@ replicate_formula_M1 <- ~ {
   zero_probability <- stats::plogis(eta_zero)
   
   # Negative binomial size parameter
-  nb_size <- size_for_0nbinomial_observations
+  # SEEMS LIKE THIS size IN INLA IS TREATED IN LOG SCALE, HERE IT NEED TO BE ADJUSTED
+  nb_size <- exp(size_for_0nbinomial_observations)
   
   # Generate one replicated integer count for each observation unit
   simulate_zinb_variant0(
@@ -193,7 +194,7 @@ replicate_formula_M2 <- ~ {
   zero_probability <- stats::plogis(eta_zero)
   
   # Negative binomial size parameter
-  nb_size <- size_for_0nbinomial_observations
+  nb_size <- exp(size_for_0nbinomial_observations)
   
   # Generate one replicated integer count for each observation unit
   simulate_zinb_variant0(
@@ -266,10 +267,5 @@ ggplot2::ggsave(
   height = 6,
   dpi = 300
 )
-
-
-
-
-
 
 
