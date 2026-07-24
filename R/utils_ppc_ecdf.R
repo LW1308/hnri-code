@@ -165,6 +165,28 @@ generate_ppc_ecdf_one_model <- function(
   yrep_matrix <- as.matrix(yrep_wide)
   storage.mode(yrep_matrix) <- "numeric"
   
+  # EXPAND, to save the replicated data for reproductivity
+  colnames(yrep_matrix) <- paste0(
+    "draw_",
+    seq_len(ncol(yrep_matrix))
+  )
+  
+  unit_data <- newdata |>
+    sf::st_drop_geometry() |>
+    dplyr::select(
+      dplyr::all_of(c("year", "grid_id", response_col))
+    ) |>
+    dplyr::rename(
+      observed = dplyr::all_of(response_col)
+    )
+  
+  yrep_output <- dplyr::bind_cols(
+    unit_data,
+    tibble::as_tibble(yrep_matrix)
+  )
+  
+  
+  
   if (any(!is.finite(yrep_matrix))) {
     stop(
       "Model '", model_name,
@@ -220,7 +242,7 @@ generate_ppc_ecdf_one_model <- function(
       data_type = "Observed"
     )
   
-  dplyr::bind_rows(
+  ecdf_output <- dplyr::bind_rows(
     simulated_ecdf,
     observed_ecdf
   ) |>
@@ -231,10 +253,18 @@ generate_ppc_ecdf_one_model <- function(
       x,
       cdf
     )
+  
+  list(
+    ecdf_grid = ecdf_output,
+    posterior_predictive = yrep_output
+  )
+  # Now the result of generate_ppc_ecdf_one_model() is
+  # result$ecdf_grid
+  # result$posterior_predictive
 }
 
 
-# 4) Generate posterior predictive ECDFs for all models ------------------------
+# 4) Generate posterior predictive ECDFs for all models (EXPANDED)------------------------
 generate_ppc_ecdf_all_models <- function(
     model_specs,
     newdata,
@@ -251,7 +281,7 @@ generate_ppc_ecdf_all_models <- function(
     stop("model_specs must be a named list.")
   }
   
-  purrr::imap_dfr(
+  results_by_model <- purrr::imap(
     model_specs,
     function(spec, model_name) {
       
@@ -285,8 +315,22 @@ generate_ppc_ecdf_all_models <- function(
       )
     }
   )
+  
+  ecdf_grid <- purrr::map_dfr(
+    results_by_model,
+    "ecdf_grid"
+  )
+  
+  posterior_predictive <- purrr::map(
+    results_by_model,
+    "posterior_predictive"
+  )
+  
+  list(
+    ecdf_grid = ecdf_grid,
+    posterior_predictive = posterior_predictive
+  )
 }
-
 # 5) Add a point immediately before zero -------------------------------
 #
 # This makes the jump at zero visible.

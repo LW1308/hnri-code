@@ -89,9 +89,3 @@ size_user_test <- exp(
 summary(size_user_test) # if true, then it should be around 0.50~0.54
 
 
-
-
-
-
-
-.

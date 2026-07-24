@@ -218,17 +218,18 @@ model_specs <- list(
   
 )
 
-# 7) Generate or read compact ECDF grids ------------------------
-ecdf_grid <- read_or_build(
+# 7) Generate or read posterior predictive results, including ECDF grid and yrep data ------------------
+
+ppc_results <- read_or_build(
   path = file.path(
     output_dir,
     paste0(
-      "posterior_predictive_ecdf_grid_cutoff_",
-      ECDF_CUTOFF,
-      ".rds"
+      "posterior_predictive_results_",
+      N_DRAWS,
+      "_draws.rds"
     )
   ),
-  builder = function(){
+  builder = function() {
     generate_ppc_ecdf_all_models(
       model_specs = model_specs,
       newdata = model_df2,
@@ -240,6 +241,9 @@ ecdf_grid <- read_or_build(
   }
 )
 
+ecdf_grid <- ppc_results$ecdf_grid
+yrep_by_model <- ppc_results$posterior_predictive
+# now it should be able to be found through ways like yrep_by_model$M1
 
 # 8) Plot ---------------------------------------------------------------
 
@@ -268,4 +272,22 @@ ggplot2::ggsave(
   dpi = 300
 )
 
-
+purrr::iwalk(
+  yrep_by_model,
+  function(yrep_data, model_name) {
+    
+    saveRDS(
+      yrep_data,
+      file = file.path(
+        output_dir,
+        paste0(
+          "posterior_predictive_replicates_",
+          model_name, "_",
+          N_DRAWS,
+          "_draws.rds"
+        )
+      ),
+      compress = "xz"
+    )
+  }
+)
