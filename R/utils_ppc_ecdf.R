@@ -448,6 +448,58 @@ plot_ppc_ecdf <- function(
 }
 
 
-
+# 8) 0nbinomial simulator -------------------------------------
+simulate_zinb_variant0 <- function(
+  mu,
+  size,
+  zero_probability
+){
+  n <- length(mu)
+  
+  if(length(size) == 1L){
+    size <- rep(size, n)
+  }
+  
+  if(length(zero_probability) == 1L){
+    zero_probability <- rep(zero_probability, n)
+  }
+  
+  if(length(size) != n){
+    stop("size must have length 1 or length(mu).")
+  }
+  if(length(zero_probability) != n){
+    stop("zero_probability must have length 1 or length(mu).")
+  }
+  
+  if(any(!is.finite(mu)) || any(mu < 0)){
+    stop("mu must be finite and non-negative.")
+  }
+  if(any(!is.finite(size)) || any(size <= 0)){
+    stop("size must be finite and positive.")
+  }
+  
+  if (
+    any(!is.finite(zero_probability)) ||
+    any(zero_probability < 0) ||
+    any(zero_probability > 1)
+  ) {
+    stop("zero_probability must lie between 0 and 1.")
+  }
+  
+  # Draw from the negative-binomial component
+  yrep <- stats::rnbinom(
+    n = n,
+    mu = mu,
+    size = size
+  )
+  
+  # Draw structural-zero indicators
+  structural_zero <- stats::runif(n) < zero_probability
+  
+  # Replace the selected observations with structural zeros
+  yrep[structural_zero] <- 0L
+  
+  as.integer(yrep)
+}
 
 

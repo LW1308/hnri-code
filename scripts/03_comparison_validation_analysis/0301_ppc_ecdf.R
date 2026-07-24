@@ -126,19 +126,146 @@ validate_unit_data(
   response_col = "n_events"
 )
 
+gc()
+# 6) Model specific posterior predictive formulas ---------------------------
+#
+# THESE FORMULAS MUST REPRODUCE THE EXACT 0nbinomial LIKELIHOOD
+# USED WHEN EACH MODEL WAS FITTED
+
+replicate_formula_M1 <- ~ {
+  eta_count <- (
+    Intercept +
+      beta_pop_den +
+      beta_road_den +
+      beta_n2k +
+      beta_pop_road_inter +
+      area_off +
+      spatial +
+      time
+  ) # eta here is the linear terms
+  
+  # mean of negative binomial component
+  mu <- exp(eta_count)
+  
+  # linear predictor of the extra zero component
+  eta_zero <- (
+    beta0_for_0nbinomial_observations +
+      beta1_for_0nbinomial_observations + pop_den_in
+  )
+  
+  # probability of entering the extra zero component
+  zero_probability <- stats::plogis(eta_zero)
+  
+  # Negative binomial size parameter
+  nb_size <- size_for_0nbinomial_observations
+  
+  # Generate one replicated integer count for each observation unit
+  simulate_zinb_variant0(
+    mu = mu,
+    size = nb_size,
+    zero_probability = zero_probability
+  )
+}
+
+replicate_formula_M2 <- ~ {
+  eta_count <- (
+    Intercept +
+      beta_pop_den +
+      beta_road_den +
+      beta_n2k +
+      beta_pop_road_inter +
+      beta_super_reporters_binary +
+      area_off +
+      spatial +
+      time
+  ) # eta here is the linear terms
+  
+  # mean of negative binomial component
+  mu <- exp(eta_count)
+  
+  # linear predictor of the extra zero component
+  eta_zero <- (
+    beta0_for_0nbinomial_observations +
+      beta1_for_0nbinomial_observations + pop_den_in
+  )
+  
+  # probability of entering the extra zero component
+  zero_probability <- stats::plogis(eta_zero)
+  
+  # Negative binomial size parameter
+  nb_size <- size_for_0nbinomial_observations
+  
+  # Generate one replicated integer count for each observation unit
+  simulate_zinb_variant0(
+    mu = mu,
+    size = nb_size,
+    zero_probability = zero_probability
+  )
+}
 
 
+model_specs <- list(
+  M1 = list(
+    fit = fit_M1,
+    replicate_formula = replicate_formula_M1
+    
+  ),
+  M2 = list(
+    fit = fit_M2,
+    replicate_formula = replicate_formula_M2
+  )
+  
+)
+
+# 7) Generate or read compact ECDF grids ------------------------
+ecdf_grid <- read_or_build(
+  path = file.path(
+    output_dir,
+    paste0(
+      "posterior_predictive_ecdf_grid_cutoff_",
+      ECDF_CUTOFF,
+      ".rds"
+    )
+  ),
+  builder = function(){
+    generate_ppc_ecdf_all_models(
+      model_specs = model_specs,
+      newdata = model_df2,
+      response_col = "n_events",
+      n_draws = N_DRAWS,
+      seed = PPC_SEED,
+      x_cutoff = ECDF_CUTOFF
+    )
+  }
+)
 
 
+# 8) Plot ---------------------------------------------------------------
+
+p_ecdf <- plot_ppc_ecdf(
+  ecdf_grid = ecdf_grid,
+  x_cutoff = ECDF_CUTOFF,
+  title_text = "Posterior predictive ECDF comparison",
+  zoom_zero = TRUE
+)
 
 
+# 9) Save --------------------------------------------------------
 
-
-
-
-
-
-
+ggplot2::ggsave(
+  filename = file.path(
+    figure_dir,
+    paste0(
+      "posterior_predictive_ecdf_cutoff_",
+      ECDF_CUTOFF,
+      ".png"
+    )
+  ),
+  plot = p_ecdf,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
 
 
 
