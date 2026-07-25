@@ -8,7 +8,7 @@
 # 
 # The plot is made and saved.
 #
-# This is not very automated
+# This is not very automated.
 ######################################################
 
 suppressPackageStartupMessages({
