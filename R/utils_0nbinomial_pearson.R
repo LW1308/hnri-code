@@ -174,7 +174,7 @@ summarise_pearson_draws <- function(
       prob_residual_positive = mean(.data$pearson_residual > 0),
 
       prob_abs_residual_gt_2 = 
-        mean(abs(.data$pearson_residual) > 2)
+        mean(abs(.data$pearson_residual) > 2),
     
       .groups = "drop"
       )
