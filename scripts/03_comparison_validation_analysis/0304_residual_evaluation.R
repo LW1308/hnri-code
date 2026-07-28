@@ -119,6 +119,66 @@ model_df2 <- model_df2 |>
     unit_id = dplyr::row_number()
   )
 
+
+# ------------------------------------------------------------
+# Check the structure of model_df2 before generate()
+# ------------------------------------------------------------
+
+cat("\n----- Check model_df2 before generate() -----\n")
+
+cat("Number of rows in model_df2: ",
+    nrow(model_df2), "\n")
+
+cat("Number of unique unit_id values: ",
+    dplyr::n_distinct(model_df2$unit_id), "\n")
+
+cat("Number of unique grid_id values: ",
+    dplyr::n_distinct(model_df2$grid_id), "\n")
+
+cat("Number of unique years: ",
+    dplyr::n_distinct(model_df2$year), "\n")
+
+cat("Number of unique grid-year combinations: ",
+    model_df2 |>
+      sf::st_drop_geometry() |>
+      dplyr::distinct(grid_id, year) |>
+      nrow(),
+    "\n"
+)
+
+# Check whether one grid-year combination occurs more than once
+duplicate_grid_year <- model_df2 |>
+  dplyr::count(
+    grid_id,
+    year,
+    name = "n_rows"
+  ) |>
+  dplyr::filter(
+    n_rows > 1
+  ) |>
+  dplyr::arrange(
+    dplyr::desc(n_rows)
+  )
+
+cat("Number of duplicated grid-year combinations: ",
+    nrow(duplicate_grid_year), "\n")
+
+if (nrow(duplicate_grid_year) > 0L) {
+  print(utils::head(duplicate_grid_year, 20))
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 fig_dir <- file.path(
   "outputs/figures/map_and_event",
   TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME, "residual_related"
@@ -151,95 +211,190 @@ dir.create(
 #
 #   END DETAILS -----------------------------------------------
 # 3 Contents------------------------------------------------------------------
-posterior_generated_M1 <- inlabru::generate(
-  fit_M1,
-  newdata = model_df2,
-  
-  #Fully making use of formula in inlabru::generate()
-  formula = ~ data.frame(
-    # components of inlabru's "formula" should be able to be handled automatically (mapping)
-    # within generate()
-    
-    eta_nb = 
-      Intercept +
-      beta_pop_den +
-      beta_road_den +
-      beta_n2k +
-      beta_pop_road_inter + 
-      spatial + 
-      time + 
-      log_A,
-  
-  
-    # these (hyper)parameters are not really components of the model formula
-    # they are something included in the likelihood (simple)
-    # inlabru should not be able to automatically map them
-    eta_zero = 
-      beta0_for_0nbinomial_observations +
-      beta1_for_0nbinomial_observations * 
-      pop_den_in,
-  
-    # from E_inspect
-    log_size_nb = size_for_0nbinomial_observations,
-    
-    size_nb = 
-      exp(size_for_0nbinomial_observations)
-    
-  ),
-  
-  n.samples = N_DRAWS,
-  seed = SEED
+#posterior_generated_M1 <- inlabru::generate(
+#  fit_M1,
+#  newdata = model_df2,
+#  
+#  #Fully making use of formula in inlabru::generate()
+#  formula = ~ data.frame(
+#    # components of inlabru's "formula" should be able to be handled automatically (mapping)
+#    # within generate()
+#    
+#    eta_nb = 
+#      Intercept +
+#      beta_pop_den +
+#      beta_road_den +
+#      beta_n2k +
+#      beta_pop_road_inter + 
+#      spatial + 
+#      time + 
+#      log_A,
+#  
+#  
+#    # these (hyper)parameters are not really components of the model formula
+#    # they are something included in the likelihood (simple)
+#    # inlabru should not be able to automatically map them
+#    eta_zero = 
+#      beta0_for_0nbinomial_observations +
+##      beta1_for_0nbinomial_observations * 
+#      pop_den_in,
+#  
+#    # from E_inspect
+#    log_size_nb = size_for_0nbinomial_observations,
+#    
+#   size_nb = 
+#      exp(size_for_0nbinomial_observations)
+#    
+#  ),
+  #
+#  n.samples = N_DRAWS,
+#  seed = SEED
+#
+#)
 
+#posterior_generated_M2 <- inlabru::generate(
+#  fit_M2,
+#  newdata = model_df2,
+#  
+#  #Fully making use of formula in inlabru::generate()
+#  formula = ~ data.frame(
+#    # components of inlabru's "formula" should be able to be handled automatically (mapping)
+#    # within generate()
+#    
+#    eta_nb = 
+#      Intercept +
+#      beta_pop_den +
+#      beta_road_den +
+#      beta_n2k +
+#      beta_pop_road_inter + 
+#      beta_super_reporters_binary +
+#      spatial + 
+#      time + 
+#      log_A,
+#   
+#    
+#    # these (hyper)parameters are not really components of the model formula
+#    # they are something included in the likelihood (simple)
+#    # inlabru should not be able to automatically map them
+#    eta_zero = 
+#      beta0_for_0nbinomial_observations +
+#      beta1_for_0nbinomial_observations * 
+#      pop_den_in,
+#    
+#    # from E_inspect
+#    log_size_nb = size_for_0nbinomial_observations,
+#    
+#    size_nb = 
+#     exp(size_for_0nbinomial_observations)
+#    
+#  ),
+#  
+#  n.samples = N_DRAWS,
+#  seed = SEED
+#  
+#)
+
+posterior_generated_M1 <- read_or_build(
+   file.path(output_dir, paste0("generate_joint_posterior_raw_M1_",N_DRAWS,"draws.rds")),
+   builder = function(){
+     inlabru::generate(
+         fit_M1,
+         newdata = model_df2,
+         
+         #Fully making use of formula in inlabru::generate()
+         formula = ~ data.frame(
+           # components of inlabru's "formula" should be able to be handled automatically (mapping)
+           # within generate()
+           
+           eta_nb = 
+             Intercept +
+             beta_pop_den +
+             beta_road_den +
+             beta_n2k +
+             beta_pop_road_inter + 
+             spatial + 
+             time + 
+             log_A,
+          
+       
+           # these (hyper)parameters are not really components of the model formula
+           # they are something included in the likelihood (simple)
+           # inlabru should not be able to automatically map them
+           eta_zero = 
+             beta0_for_0nbinomial_observations +
+             beta1_for_0nbinomial_observations * 
+             pop_den_in,
+           
+           # from E_inspect
+           log_size_nb = size_for_0nbinomial_observations,
+           
+           size_nb = 
+            exp(size_for_0nbinomial_observations)
+           
+         ),
+         
+         n.samples = N_DRAWS,
+         seed = SEED
+         
+       )
+   }
 )
 
-posterior_generated_M2 <- inlabru::generate(
-  fit_M2,
-  newdata = model_df2,
-  
-  #Fully making use of formula in inlabru::generate()
-  formula = ~ data.frame(
-    # components of inlabru's "formula" should be able to be handled automatically (mapping)
-    # within generate()
-    
-    eta_nb = 
-      Intercept +
-      beta_pop_den +
-      beta_road_den +
-      beta_n2k +
-      beta_pop_road_inter + 
-      beta_super_reporters_binary +
-      spatial + 
-      time + 
-      log_A,
-    
-    
-    # these (hyper)parameters are not really components of the model formula
-    # they are something included in the likelihood (simple)
-    # inlabru should not be able to automatically map them
-    eta_zero = 
-      beta0_for_0nbinomial_observations +
-      beta1_for_0nbinomial_observations * 
-      pop_den_in,
-    
-    # from E_inspect
-    log_size_nb = size_for_0nbinomial_observations,
-    
-    size_nb = 
-      exp(size_for_0nbinomial_observations)
-    
-  ),
-  
-  n.samples = N_DRAWS,
-  seed = SEED
-  
+
+posterior_generated_M2 <- read_or_build(
+  file.path(output_dir, paste0("generate_joint_posterior_raw_M2_",N_DRAWS,"draws.rds")),
+  builder = function(){
+    inlabru::generate(
+      fit_M2,
+      newdata = model_df2,
+      
+      #Fully making use of formula in inlabru::generate()
+      formula = ~ data.frame(
+        # components of inlabru's "formula" should be able to be handled automatically (mapping)
+        # within generate()
+        
+        eta_nb = 
+          Intercept +
+          beta_pop_den +
+          beta_road_den +
+          beta_n2k +
+          beta_pop_road_inter +
+          beta_super_reporters_binary +
+          spatial + 
+          time + 
+          log_A,
+        
+        
+        # these (hyper)parameters are not really components of the model formula
+        # they are something included in the likelihood (simple)
+        # inlabru should not be able to automatically map them
+        eta_zero = 
+          beta0_for_0nbinomial_observations +
+          beta1_for_0nbinomial_observations * 
+          pop_den_in,
+        
+        # from E_inspect
+        log_size_nb = size_for_0nbinomial_observations,
+        
+        size_nb = 
+          exp(size_for_0nbinomial_observations)
+        
+      ),
+      
+      n.samples = N_DRAWS,
+      seed = SEED
+      
+    )
+  }
 )
+
 
 # 4) Inspect generated structure ---------------------------------------
 # Take M1 as example but 
 # SAVE BOTH
 # generate() should return one data.frame per joint posterior sample
-cat("check the structure of the generated posterior elements needed")
-str(posterior_generated_M1, max.level = 2)
+# cat("check the structure of the generated posterior elements needed")
+# str(posterior_generated_M1, max.level = 2)
 
 if (!is.list(posterior_generated_M1)) {
   stop(
@@ -255,24 +410,24 @@ if (length(posterior_generated_M1) != N_DRAWS) {
 }
 
 
-# Save the unmodified generate() output first.
-saveRDS(
-  posterior_generated_M1,
-  file.path(
-    output_dir,
-    "generate_joint_posterior_raw_M1.rds"
-  ),
-  compress = "xz"
-)
+# Save the unmodified generate() output first./Now it is replaced by read_or_build()
+#saveRDS(
+#  posterior_generated_M1,
+#  file.path(
+#    output_dir,
+#    "generate_joint_posterior_raw_M1.rds"
+#  ),
+#  compress = "xz"
+#)
 
-saveRDS(
-  posterior_generated_M2,
-  file.path(
-    output_dir,
-    "generate_joint_posterior_raw_M2.rds"
-  ),
-  compress = "xz"
-)
+#saveRDS(
+#  posterior_generated_M2,
+#  file.path(
+#    output_dir,
+#    "generate_joint_posterior_raw_M2.rds"
+#  ),
+#  compress = "xz"
+#)
 
 # 5) Convert one posterior draw into moments and residuals --------------------
 # To process each sample drawn out of posterior distribution into moments and residuals of interest
@@ -402,13 +557,13 @@ unit_information <- model_df2 |>
 residual_summary_M1 <- unit_information |>
   left_join(
     residual_summary_M1,
-    by = "grid_id"
+    by = "unit_id"
   )
 
 residual_summary_M2 <- unit_information |>
   left_join(
     residual_summary_M2,
-    by = "grid_id"
+    by = "unit_id"
   )
 
 saveRDS(
@@ -436,27 +591,21 @@ saveRDS(
 
 grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
 
-residual_summary_sf_M1 <- grid_used |>
-  select(
-    geometry,
-    grid_id
-  ) |>
+residual_summary_sf_M1 <- residual_summary_M1 |>
   left_join(
-    residual_summary_M1,
-    by = "unit_id"
-  )
-
-
-residual_summary_sf_M2 <- grid_used |>
-  select(
-    geometry,
-    grid_id
+    grid_used |>
+      dplyr::select(grid_id, geometry),
+    by = "grid_id"
   ) |>
+  sf::st_as_sf()
+
+residual_summary_sf_M2 <- residual_summary_M2 |>
   left_join(
-    residual_summary_M2,
-    by = "unit_id"
+    grid_used |>
+      dplyr::select(grid_id, geometry),
+    by = "grid_id"
   ) |>
-  st_as_sf()
+  sf::st_as_sf()
 
 p_residual_map_M1 <- ggplot(
   residual_summary_sf_M1,
