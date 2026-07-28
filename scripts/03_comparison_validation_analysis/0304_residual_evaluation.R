@@ -465,7 +465,7 @@ process_one_sample <- function(
   )
   
   moments |>
-    tibble::as.tibble() |>
+    tibble::as_tibble() |>
     dplyr::mutate(
       sample_id = sample_id,
       unit_id = evaluation_data$unit_id,
@@ -718,7 +718,6 @@ ggsave(
     paste0("M1_pearson_residual_mean_map_by_year_",N_DRAWS, "draws.png")
   ),
   plot = p_residual_map_M1,
-  ncol = 5, 
   width = 16,
   height = 8,
   units = "in", dpi = 300,
@@ -733,7 +732,6 @@ ggsave(
     paste0("M2_pearson_residual_mean_map_by_year_",N_DRAWS, "draws.png")
   ),
   plot = p_residual_map_M2,
-  ncol = 5,
   width = 16,
   height = 8,
   units = "in", dpi = 300,
