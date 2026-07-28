@@ -588,6 +588,7 @@ saveRDS(
 
 # 8) Residual (mean) map plotting -------------------------------
 # Here so far these two maps have different color scale
+# Check the residual distribution, see what the problem is, since some extreme values drive nearly the whole picture into white
 
 grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
 
@@ -607,6 +608,98 @@ residual_summary_sf_M2 <- residual_summary_M2 |>
   ) |>
   sf::st_as_sf()
 
+# 8) 1 Check the extremity ------------------------
+
+inspect_residual_distribution <- function(
+    residual_df,
+    model_name
+) {
+  x <- residual_df$pearson_mean
+  
+  cat(
+    "\n====================================\n",
+    model_name,
+    "\n====================================\n"
+  )
+  
+  print(
+    summary(x)
+  )
+  
+  print(
+    stats::quantile(
+      x,
+      probs = c(
+        0,
+        0.001,
+        0.005,
+        0.01,
+        0.025,
+        0.05,
+        0.25,
+        0.50,
+        0.75,
+        0.95,
+        0.975,
+        0.99,
+        0.995,
+        0.999,
+        1
+      ),
+      na.rm = TRUE
+    )
+  )
+  
+  cat(
+    "\nNumber of negative values:",
+    sum(x < 0, na.rm = TRUE)
+  )
+  
+  cat(
+    "\nNumber of positive values:",
+    sum(x > 0, na.rm = TRUE)
+  )
+  
+  cat(
+    "\nNumber with |residual| > 2:",
+    sum(abs(x) > 2, na.rm = TRUE)
+  )
+  
+  cat(
+    "\nNumber with |residual| > 3:",
+    sum(abs(x) > 3, na.rm = TRUE),
+    "\n"
+  )
+}
+
+inspect_residual_distribution(
+  residual_summary_M1,
+  "M1"
+)
+
+inspect_residual_distribution(
+  residual_summary_M2,
+  "M2"
+)
+
+# Since the result hasn't shown yet, I will use 99% quantile of absolute mean residual as the limit to see the effect
+residual_limit_M1 <- stats::quantile(
+  abs(residual_summary_sf_M1$pearson_mean),
+  probs = 0.99,
+  na.rm = TRUE,
+  names = FALSE
+)
+
+residual_limit_M2 <- stats::quantile(
+  abs(residual_summary_sf_M2$pearson_mean),
+  probs = 0.99,
+  na.rm = TRUE,
+  names = FALSE
+)
+
+
+# 8) 2 plot making ------------------------
+
 p_residual_map_M1 <- ggplot(
   residual_summary_sf_M1,
   aes(fill = pearson_mean)
@@ -623,6 +716,11 @@ p_residual_map_M1 <- ggplot(
     mid = "white",
     high = "#B2182B",
     midpoint = 0,
+    limits = c(
+      -residual_limit_M1,
+      residual_limit_M1
+    ),
+    oob = scales::squish,
     name = "Mean Pearson\nresidual"
   ) +
   coord_sf(
@@ -630,6 +728,10 @@ p_residual_map_M1 <- ggplot(
   ) + 
   labs(
     title = paste0("M1: Posterior mean of draw-wise Pearson residuals\n", "Based on ", N_DRAWS, " draws"),
+    subtitle = paste0(
+      "Colour scale truncated symmetrically at the ",
+      "99th percentile of absolute residuals"
+    ),
     caption = paste0(
       "Residual shown for each grid-year unit: ",
       "posterior mean across joint posterior draws"
@@ -676,6 +778,11 @@ p_residual_map_M2<- ggplot(
     mid = "white",
     high = "#B2182B",
     midpoint = 0,
+    limits = c(
+      -residual_limit_M2,
+      residual_limit_M2
+    ),
+    oob = scales::squish,
     name = "Mean Pearson\nresidual"
   ) +
   coord_sf(
@@ -683,6 +790,10 @@ p_residual_map_M2<- ggplot(
   ) + 
   labs(
     title = paste0("M2: Posterior mean of draw-wise Pearson residuals\n", "Based on ", N_DRAWS, " draws"),
+    subtitle = paste0(
+      "Colour scale truncated symmetrically at the ",
+      "99th percentile of absolute residuals"
+    ),
     caption = paste0(
       "Residual shown for each grid-year unit: ",
       "posterior mean across joint posterior draws"
