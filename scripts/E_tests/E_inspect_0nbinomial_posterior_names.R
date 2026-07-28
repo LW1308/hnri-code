@@ -1,6 +1,10 @@
 #######################################
 # E_inspect_0nbinomial_posterior_names.R
 # 
+# Through this 
+# size_for_0nbinomial_observations
+# beta0_for_0nbinomial_observations
+# beta1_for_0nbinomial_observations
 #######################################
 
 library(inlabru)
