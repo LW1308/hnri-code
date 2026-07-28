@@ -151,9 +151,9 @@ dir.create(
 #
 #   END DETAILS -----------------------------------------------
 # 3 Contents------------------------------------------------------------------
-posterior_generated_M1 <- generate(
+posterior_generated_M1 <- inlabru::generate(
   fit_M1,
-  new_data = model_df2,
+  newdata = model_df2,
   
   #Fully making use of formula in inlabru::generate()
   formula = ~ data.frame(
@@ -192,9 +192,9 @@ posterior_generated_M1 <- generate(
 
 )
 
-posterior_generated_M2 <- generate(
+posterior_generated_M2 <- inlabru::generate(
   fit_M2,
-  new_data = model_df2,
+  newdata = model_df2,
   
   #Fully making use of formula in inlabru::generate()
   formula = ~ data.frame(
