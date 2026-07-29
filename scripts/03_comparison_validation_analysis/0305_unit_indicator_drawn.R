@@ -383,27 +383,29 @@ common_indicator_fill_scale <- function() {
 # Plot function definition, using the same color limit setting
 
 plot_indicator_map <- function(
-  indicator_sf,
-  model_label,
-  n_draws
-){
-  ggplot(
     indicator_sf,
-    aes(
+    model_label,
+    n_draws
+) {
+  
+  p <- ggplot2::ggplot(
+    data = indicator_sf,
+    mapping = ggplot2::aes(
       fill = indicator_mean
-    ))
-  +
-    geom_sf(colour = NA) +
-    
-    facet_wrap(
+    )
+  ) +
+    ggplot2::geom_sf(
+      colour = NA
+    ) +
+    ggplot2::facet_wrap(
       ggplot2::vars(year),
       ncol = 5
-    ) + 
+    ) +
     common_indicator_fill_scale() +
-    coord_sf(
+    ggplot2::coord_sf(
       datum = NA,
       expand = FALSE
-    ) + 
+    ) +
     ggplot2::labs(
       title = paste0(
         model_label,
@@ -415,38 +417,45 @@ plot_indicator_map <- function(
         " joint posterior draws"
       ),
       caption = paste0(
-        expression("eta[s,t] = Intercept + u[s] + v[t]."),
-        "M1 and M2 use the same colour scale.",
+        "Indicator = Intercept + spatial effect + temporal effect. ",
+        "M1 and M2 use the same colour scale. ",
         "Colour limits are the pooled 1st and 99th percentiles."
       )
-    ) + 
-    theme_void(base_size = 11) +
+    ) +
+    ggplot2::theme_void(
+      base_size = 11
+    ) +
     ggplot2::theme(
-      strip.text = element_text(
+      strip.text = ggplot2::element_text(
         size = 10,
         face = "bold"
       ),
-      plot.title = element_text(
+      plot.title = ggplot2::element_text(
         size = 15,
         face = "bold"
       ),
-      plot.subtitle = element_text(
+      plot.subtitle = ggplot2::element_text(
         size = 10,
         margin = ggplot2::margin(b = 8)
       ),
-      plot.caption = element_text(
+      plot.caption = ggplot2::element_text(
         size = 8,
         hjust = 0
       ),
       legend.position = "right",
-      legend.title = element_text(size = 9),
-      legend.text = element_text(size = 8),
-      panel.spacing =  grid::unit(
-        0.4, "lines"
+      legend.title = ggplot2::element_text(
+        size = 9
+      ),
+      legend.text = ggplot2::element_text(
+        size = 8
+      ),
+      panel.spacing = grid::unit(
+        0.4,
+        "lines"
       )
-      
     )
   
+  p
 }
 
 #making plots
