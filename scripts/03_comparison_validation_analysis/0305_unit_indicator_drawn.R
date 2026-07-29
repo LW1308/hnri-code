@@ -148,138 +148,150 @@ draw_wise_unit_indicator_M2 <- read_or_build(
 )
 
 # take a look
-str(
-  draw_wise_unit_indicator_M1,
-  max.level = 2
-)
+#str(
+##  draw_wise_unit_indicator_M1,
+#  max.level = 2
+#)
 
-length(draw_wise_unit_indicator_M1)
+#length(draw_wise_unit_indicator_M1)
 
-str(draw_wise_unit_indicator_M1[[1]])
-length(draw_wise_unit_indicator_M1[[1]])
+#str(draw_wise_unit_indicator_M1[[1]])
+#length(draw_wise_unit_indicator_M1[[1]])
+# generate() here gives a matrix out 
+# matrix size: 187640 x 100 
 
 
-# Unifying the output as long format
-
-indicator_draws_to_long <- function(
-  generated_draws,
-  evaluation_data,
-  model_name
-){
-  if(!is.list(generated_draws)){
-    stop("generated_draws should be a list.")
+#simple check
+check_indicator_matrix <- function(
+    indicator_matrix,
+    evaluation_data,
+    n_draws,
+    model_name
+) {
+  
+  if (!is.matrix(indicator_matrix)) {
+    stop(
+      model_name,
+      ": generated indicator object is not a matrix."
+    )
   }
   
-  n_units <- nrow(evaluation_data)
-  
-  imap_dfr(
-    generated_draws,
-    function(draw_values, draw_id){
-      
-      if(is.data.frame(draw_values) || is.matrix(draw_values)){
-        
-        if(ncol(draw_values) != 1L) {
-          stop(
-            "Indicator draw ",
-            draw_id,
-            " has more than one column."
-          )
-        }
-        draw_values <- draw_values[[1]]
-        
-      }
-      
-      draw_values <- as.numeric(draw_values)
-      
-      if(length(draw_values) != n_units){
-        stop(
-          "Indicator draw ",
-          draw_id,
-          " has ",
-          length(draw_values),
-          " values, but evaluation_data has ",
-          n_units,
-          " rows."
-        )
-      }
-      
-      
-      tibble(
-        model = model_name,
-        sample_id = draw_id,
-        unit_id = evaluation_data$unit_id,
-        grid_id = evaluation_data$grid_id,
-        year = evaluation_data$year,
-        indicator = draw_values
-      )
-      
-    }
+  expected_dim <- c(
+    nrow(evaluation_data),
+    n_draws
   )
+  
+  if (!identical(
+    dim(indicator_matrix),
+    expected_dim
+  )) {
+    stop(
+      model_name,
+      ": expected dimensions ",
+      paste(expected_dim, collapse = " x "),
+      ", but obtained ",
+      paste(dim(indicator_matrix), collapse = " x "),
+      "."
+    )
+  }
+  
+  if (any(!is.finite(indicator_matrix))) {
+    stop(
+      model_name,
+      ": indicator matrix contains non-finite values."
+    )
+  }
+  
+  invisible(TRUE)
+} #expect dim(draw_wise_unit_indicator_MX) = 187640 100
 
+
+check_indicator_matrix(
+  indicator_matrix = draw_wise_unit_indicator_M1,
+  evaluation_data = model_df2,
+  n_draws = N_DRAWS,
+  model_name = "M1"
+)
+
+check_indicator_matrix(
+  indicator_matrix = draw_wise_unit_indicator_M2,
+  evaluation_data = model_df2,
+  n_draws = N_DRAWS,
+  model_name = "M2"
+)
+# 4) Summarize unit level indicator ----------------------------------
+summarise_indicator_matrix <- function(
+    indicator_matrix,
+    evaluation_data,
+    model_name
+) {
+  
+  
+  tibble::tibble(
+    model = model_name,
+    
+    unit_id = evaluation_data$unit_id,
+    
+    grid_id = evaluation_data$grid_id,
+    
+    year = evaluation_data$year,
+    
+  
+    indicator_mean =
+      rowMeans(indicator_matrix),
+    
+    # Posterior median
+    indicator_median =
+      apply(
+        indicator_matrix,
+        MARGIN = 1L,
+        FUN = stats::median
+      ),
+    
+    # Posterior standard deviation
+    indicator_sd =
+      apply(
+        indicator_matrix,
+        MARGIN = 1L,
+        FUN = stats::sd
+      ),
+    
+    # Lower bound of the 95% credible interval
+    indicator_q025 =
+      apply(
+        indicator_matrix,
+        MARGIN = 1L,
+        FUN = stats::quantile,
+        probs = 0.025,
+        names = FALSE
+      ),
+    
+    # Upper bound of the 95% credible interval
+    indicator_q975 =
+      apply(
+        indicator_matrix,
+        MARGIN = 1L,
+        FUN = stats::quantile,
+        probs = 0.975,
+        names = FALSE
+      ),
+    
+    # Posterior probability that the indicator is positive
+    prob_indicator_positive =
+      rowMeans(indicator_matrix > 0)
+  )
 }
 
-indicator_draws_long_M1 <- indicator_draws_to_long(
-  generated_draws = draw_wise_unit_indicator_M1,
+indicator_summary_M1 <- summarise_indicator_matrix(
+  indicator_matrix = draw_wise_unit_indicator_M1,
   evaluation_data = model_df2,
   model_name = "M1"
 )
 
-indicator_draws_long_M2 <- indicator_draws_to_long(
-  generated_draws = draw_wise_unit_indicator_M2,
+indicator_summary_M2 <- summarise_indicator_matrix(
+  indicator_matrix = draw_wise_unit_indicator_M2,
   evaluation_data = model_df2,
   model_name = "M2"
-)
-
-#simple check
-dplyr::glimpse(indicator_draws_long_M1)
-
-stopifnot(
-  nrow(indicator_draws_long_M1) ==
-    N_DRAWS * nrow(model_df2)
-)
-
-# 4) Summarize unit level indicator ----------------------------------
-
-summarise_indicator_draws <- function(
-  indicator_draws_long  
-){
-  indicator_draws_long >
-    group_by(
-      model,
-      unit_id,
-      grid_id,
-      year
-    ) |>
-    dplyr::summarise(
-      indicator_mean = mean(indicator),
-      
-      indicator_median = stats::median(indicator),
-      
-      indicator_sd = stats::sd(indicator),
-      
-      indicator_q025 = stats::quantile(
-        indicator,
-        probs = 0.025,
-        names = FALSE
-      ),
-      
-      indicator_q975 = stats::quantile(
-        indicator,
-        probs = 0.975,
-        names = FALSE
-      ),
-      .groups = "drop"
-    )
-  
-  
-}
-
-indicator_summary_M1 <- summarise_indicator_draws(
-  indicator_draws_long_M1
-)
-
-indicator_summary_M2 <- summarise_indicator_draws(
-  indicator_draws_long_M2
 )
 
 saveRDS(
@@ -379,11 +391,12 @@ plot_indicator_map <- function(
     indicator_sf,
     aes(
       fill = indicator_mean
-    ) +
-      geom_sf(colour = NA)
-  ) +
+    ))
+  +
+    geom_sf(colour = NA) +
+    
     facet_wrap(
-      ggplot::vars(year),
+      ggplot2::vars(year),
       ncol = 5
     ) + 
     common_indicator_fill_scale() +
@@ -454,25 +467,26 @@ p_indicator_M2 <- plot_indicator_map(
 ggsave(
   filename = file.path(
     fig_dir,
-    paste0("M1_grid_level_indicator_map_by_year_", N_DRAWS, "draws.png"),
+    paste0("M1_grid_level_indicator_map_by_year_", N_DRAWS, "draws.png")),
+  
     plot = p_indicator_M1,
     width = 16,
     height = 8,
     units = "in", dpi = 300,
     bg = "white"
-  )
 )
 
 ggsave(
   filename = file.path(
     fig_dir,
-    paste0("M2_grid_level_indicator_map_by_year_", N_DRAWS, "draws.png"),
+    paste0("M2_grid_level_indicator_map_by_year_", N_DRAWS, "draws.png")),
+  
     plot = p_indicator_M2,
     width = 16,
     height = 8,
     units = "in", dpi = 300,
     bg = "white"
-  )
+
 )
 
 message("---------- The end of 0305, maps of grid-indicator (means) are generated. -----------")
