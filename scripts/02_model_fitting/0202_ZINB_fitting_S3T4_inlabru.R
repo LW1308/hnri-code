@@ -1,10 +1,12 @@
 ##############################################################
-# 0202_ZINB_fitting_S3T3.R
+# 0202_ZINB_fitting_S3T4.R
+#
+# THE RESET, S3T4 IS BASED ON THE RESULT OF 0102RESET
 #
 # THIS IS THE ATTEMPT THROUGH INLABRU
 ###############################################################
 ################################################################
-# This is the model fitting with random effects S3T3
+# This is the model fitting with random effects S3T4
 # Fitted model will be saved
 # Gaussian kernel with coeff rho = 1, radius = 3 is
 # applied to the n2k covariate By default
@@ -18,7 +20,7 @@
 
 #
 # The covariate used in the extra zero part is specified as
-# intercept + pop_den
+# intercept + pop_den_in
 #
 ###############################################################
 
@@ -42,7 +44,11 @@ TAG_RESOLUTION <- "5km"
 TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
-grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
 
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 adj_dir <- file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
@@ -65,6 +71,12 @@ model_df2 <- model_df |>
     ) # now this is the binary super reporters, 0 is 0, otherwise 1.
   )
 
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
+
 cat("INLA version:\n")
 print(INLA::inla.version()) #need to be 26.06.08 or later to support 0nbinomial
 if (!("0nbinomial" %in% names(INLA::inla.models()$likelihood))) {
@@ -76,7 +88,7 @@ if (!("0nbinomial" %in% names(INLA::inla.models()$likelihood))) {
 adj_mat <- read_or_build(
   paste0(adj_dir, "/adjacency_mat.rds"),
   builder = function() {
-    nb <- poly2nb(grid_used, queen = TRUE)
+    nb <- poly2nb(grid_used, queen = TRUE, row.names = as.character(grid_used$spatial_id))
     adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
     Matrix(adj, sparse = TRUE)
   }
@@ -106,8 +118,8 @@ cmp_M1 <- ~
   beta_n2k(n2k_gauss_in, model = "linear") + # This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") +
   area_off(log_A, model = "offset") +
-  spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
-  time(year, model = "rw2") # rw2 = T3
+  spatial(spatial_id, model = "bym2", graph = adj_mat) + # bym2 = S3
+  time(year, model = "iid") # iid = T4
 
 obs_M1 <- bru_obs(
   formula =
@@ -124,7 +136,7 @@ obs_M1 <- bru_obs(
 )
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_ZINB_S3T3_inlabru.rds"),
+  file.path(output_path, "fit_M1_ZINB_S3T4_inlabru.rds"),
   builder = function() {
     bru(
       components = cmp_M1,
@@ -163,8 +175,8 @@ cmp_M2 <- ~
 #  beta_dist_entropy(super_reporters_in, model = "linear") + 
   beta_super_reporters_binary(super_reporters_binary, model = "linear") +
   area_off(log_A, model = "offset") +
-  spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
-  time(year, model = "rw2") # rw2 = T3
+  spatial(spatial_id, model = "bym2", graph = adj_mat) + # bym2 = S3
+  time(year, model = "iid") # iid = T4 
 
 obs_M2 <- bru_obs(
   formula =
@@ -181,7 +193,7 @@ obs_M2 <- bru_obs(
 )
 
 fit_M2 <- read_or_build(
-  file.path(output_path, "fit_M2_ZINB_S3T3_inlabru.rds"),
+  file.path(output_path, "fit_M2_ZINB_S3T4_inlabru.rds"),
   builder = function() {
     bru(
       components = cmp_M2,
@@ -202,8 +214,8 @@ fit_M2 <- read_or_build(
 summary(fit_M2)
 
 # 5) save text summaries --------------------------
-sink(file.path(output_path, "summary_M1_ZINB_S3T3_inlabru.txt"))
-cat("M1 ZINB S3T3 inlabru\n\n")
+sink(file.path(output_path, "summary_M1_ZINB_S3T4_inlabru.txt"))
+cat("M1 ZINB S3T4 inlabru\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -215,8 +227,8 @@ print(fit_M1$summary.hyperpar)
 
 sink()
 
-sink(file.path(output_path, "summary_M2_ZINB_S3T3_inlabru.txt"))
-cat("M2 ZINB S3T3 inlabru\n\n")
+sink(file.path(output_path, "summary_M2_ZINB_S3T4_inlabru.txt"))
+cat("M2 ZINB S3T4 inlabru\n\n")
 cat("INLA version:\n")
 print(INLA::inla.version())
 cat("\nModel summary:\n")
@@ -230,7 +242,7 @@ sink()
 
 gc()
 
-message("Model fitting of ZINB family has been finished, random effects S3T3, inlabru version")
+message("Model fitting of ZINB family has been finished, random effects S3T4, inlabru version")
 
 
 
