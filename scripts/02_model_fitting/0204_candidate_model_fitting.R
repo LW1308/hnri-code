@@ -1,7 +1,9 @@
 ######################################################################
 # 0204_candidate_model_fitting.R
 # 
-# According to 0203(SWE, 5km, 2016-2025), the best structure of random effects is S3T2
+# According to 0202(SWE, 5km, 2016-2025), the best structure of random effects is S3T4
+# It seems like quite unstable though, since 0203 while fitting the same model gives NA as a result
+# 
 # which is BYM2 RW1 according to family Zero-inflated negative binomial.
 # 
 # ZINB S3T2 (with pop_den as covariates in the extra-zero part)

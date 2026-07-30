@@ -44,7 +44,7 @@ dir.create(output_path, showWarnings = FALSE, recursive = TRUE)
 # 2) Preprocessing of the covariates --------------------------------------------
 model_df2 <- model_df |>
   mutate(
-    log_A = log(A_valid_km2),
+    log_A = log1p(A_valid_km2),
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     road_den_in = as.numeric(scale(log1p(road_density))),
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
