@@ -32,7 +32,12 @@ TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 
-grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
 
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 
@@ -49,9 +54,16 @@ model_df2 <- model_df |>
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),
   )
 
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
+
+
 # 3) Adjacency matrix ------------------------------------------------
 adj_mat <- read_or_build(
-  paste0(adj_dir, "/adjacency_mat.rds" ),
+  paste0(adj_dir, "/adjacency_mat.rds" ), #NOW IT IS THE NEW ONE FROM 0101
   builder = function(){
     nb <- poly2nb(grid_used, queen = TRUE)
     adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
@@ -114,7 +126,7 @@ for (i in seq_len(nrow(model_grid))) {
       beta_n2k(n2k_gauss_in, model = "linear") +
       beta_pop_road_inter(int_pop_road, model = "linear") +
       area_off(log_A, model = "offset") +
-      spatial(grid_id, model = .(spatial_i), graph = adj_mat) +
+      spatial(spatial_id, model = .(spatial_i), graph = adj_mat) +
       time(year, model = .(time_i))
   ))
   
