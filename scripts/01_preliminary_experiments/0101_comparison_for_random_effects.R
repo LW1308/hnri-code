@@ -39,10 +39,10 @@ grid_used <- grid_used |>
     spatial_id = row_number()
   ) # makes it coordinate with indices in the adj_mat
 stopifnot(
-  !anyDuplicated(grid_graph$grid_id),
+  !anyDuplicated(grid_used$grid_id),
   identical(
-    grid_graph$spatial_id,
-    seq_len(nrow(grid_graph))
+    grid_used$spatial_id,
+    seq_len(nrow(grid_used))
   )
 )
 
