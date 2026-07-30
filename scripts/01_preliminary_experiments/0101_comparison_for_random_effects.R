@@ -86,8 +86,8 @@ adj_mat <- spdep::nb2mat(
 )
 
 stopifnot(
-  nrow(adj_mat) == nrow(grid_graph),
-  ncol(adj_mat) == nrow(grid_graph),
+  nrow(adj_mat) == nrow(grid_used),
+  ncol(adj_mat) == nrow(grid_used),
   isTRUE(all.equal(adj_mat, Matrix::t(adj_mat))),
   all(Matrix::diag(adj_mat) == 0)
 )
