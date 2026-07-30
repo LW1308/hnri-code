@@ -65,7 +65,7 @@ model_df2 <- model_df2 |>
 adj_mat <- read_or_build(
   paste0(adj_dir, "/adjacency_mat.rds" ), #NOW IT IS THE NEW ONE FROM 0101
   builder = function(){
-    nb <- poly2nb(grid_used, queen = TRUE)
+    nb <- poly2nb(grid_used, queen = TRUE, row.names = as.character(grid_used$spatial_id))
     adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
     Matrix(adj, sparse = TRUE)
   }
