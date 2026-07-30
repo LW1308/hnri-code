@@ -119,14 +119,14 @@ model_dir <- file.path(
 fit_M1 <- readRDS(
   file.path(
     model_dir,
-    "fit_M1_ZINB_S3T2.rds"
+    "fit_M1_ZINB_S3T4.rds"
   )
 )
 
 fit_M2 <- readRDS(
   file.path(
     model_dir,
-    "fit_M2_ZINB_S3T2_binary.rds"
+    "fit_M2_ZINB_S3T4_binary.rds"
   )
 )
 
