@@ -1,11 +1,20 @@
 ##################################################
 # 0203_automatic_comparison_for_random_effects_ZINB.R
 #
+# THE RESET, S3T4 IS BASED ON THE RESULT OF 0102RESET
+# From the new WAIC and DIC from 0202 it can be seen that ZINB does NOT REALLY
+# outperforms with S3T4, but what is perhaps the best 
+# combination for ZINB? therefore there is a 2nd cycle comparison? 
+# I am curious if one combination in this family can perform better than 
+# the best one without super_reporters_binary in NB family.
+# 
+# MAPPING RESET IS APPLIED HERE
+#
 # This is to generate a comparison to choose among
 # all candidates of random effects.  
 # The result is based on 5km resolution, 2016-2025
 # and all covariates with scale(log1p()) on everything, here 
-# super_reporters_binary are included.
+# super_reporters_binary ARE INCLUDED.
 
 # Pay attention to the used Gaussian filter, here it is based on rho=1 radius=3 
 # NegativeBinomial
@@ -31,7 +40,11 @@ TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 
-grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
 
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 
@@ -53,11 +66,19 @@ model_df2 <- model_df |>
     )
   )
 
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
+
+
+
 # 3) Adjacency matrix ------------------------------------------------
 adj_mat <- read_or_build(
   paste0(adj_dir, "/adjacency_mat.rds" ),
   builder = function(){
-    nb <- poly2nb(grid_used, queen = TRUE)
+    nb <- poly2nb(grid_used, queen = TRUE, row.names = as.character(grid_used$spatial_id))
     adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
     Matrix(adj, sparse = TRUE)
   }
@@ -127,7 +148,7 @@ for (i in seq_len(nrow(model_grid))) {
       beta_pop_road_inter(int_pop_road, model = "linear") +
       beta_super_reporters_binary(super_reporters_binary, model = "linear") +
       area_off(log_A, model = "offset") +
-      spatial(grid_id, model = .(spatial_i), graph = adj_mat) +
+      spatial(spatial_id, model = .(spatial_i), graph = adj_mat) +
       time(year, model = .(time_i))
   ))
   
