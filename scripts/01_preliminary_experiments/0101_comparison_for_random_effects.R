@@ -123,7 +123,7 @@ saveRDS(
 # Including spatial_id into model_df2, can be copied.
 
 grid_spatial_lookup <- readRDS(
-  "grid_spatial_lookup.rds"
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
 )
 
 model_df2 <- model_df2 |>
