@@ -6,6 +6,11 @@
 # It's not overpassing NB yet, but we still want to see the full picture, which is without super_reporters_binary
 # just like NB.
 #
+# This is a little duplicated with 0202 since in this RESET based on WAIC, S3T4 is chosen again
+# If another rdm combination is chosen, e.g. S3T1 by DIC, then 0204 needs running again to gain
+# the one without super_reporters_binary in the workflow. In this duplicated situation I choose to use
+# the new ones from this script (the ones without inlabru in the end, M2 <- 0203, M1 <- 0204)
+#
 # which is BYM2 iid according to family Zero-inflated negative binomial.
 # 
 # ZINB S3T4 (with pop_den as covariates in the extra-zero part)

@@ -1,6 +1,7 @@
 ################################################################
 # 0301_ppc_ecdf.R
-# This is for posterior predictive ECDF comparison. 
+# RESET FOR MAPPING (spatial_id)
+# This is for posterior predictive ECDF comparison. FOR ZINB FAMILY here
 #
 # This script is to generate the ecdf of observed and model-fitted
 # count data. This is a way of model comparison.
@@ -68,6 +69,13 @@ grid_path <- file.path(
   TAG_TIME
 )
 
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
+
 model_df <- readRDS(
   file.path(
     grid_path,
@@ -93,7 +101,11 @@ model_df2 <- model_df |>
       1
     )
   )
-
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
 
 # 4) Fitted models ---------------------------------------------------
 
