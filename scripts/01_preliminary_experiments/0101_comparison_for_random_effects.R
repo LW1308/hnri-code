@@ -32,6 +32,21 @@ grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLU
 
 grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
 
+# NEED TO MAKE THE INDEX SEQUENCE MATCH AND REPRODUCIBLE
+grid_used <- grid_used |>
+  arrange(grid_id) |>
+  mutate(
+    spatial_id = row_number()
+  ) # makes it coordinate with indices in the adj_mat
+stopifnot(
+  !anyDuplicated(grid_graph$grid_id),
+  identical(
+    grid_graph$spatial_id,
+    seq_len(nrow(grid_graph))
+  )
+)
+
+
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 
 adj_dir <- file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
@@ -48,15 +63,105 @@ model_df2 <- model_df |>
   )
 
 # 3) Adjacency matrix ------------------------------------------------
-adj_mat <- read_or_build(
-  paste0(adj_dir, "/adjacency_mat.rds" ),
-  builder = function(){
-    nb <- poly2nb(grid_used, queen = TRUE)
-    adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
-    Matrix(adj, sparse = TRUE)
-  }
+#adj_mat <- read_or_build(
+#  paste0(adj_dir, "/adjacency_mat.rds" ),
+#  builder = function(){
+#    nb <- poly2nb(grid_used, queen = TRUE)
+#    adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
+#    Matrix(adj, sparse = TRUE)
+#  }
+#)
+#gc()
+
+nb <- spdep::poly2nb(
+  grid_used, 
+  queen = TRUE,
+  row.names = as.character(grid_used$spatial_id)
 )
-gc()
+
+adj_mat <- spdep::nb2mat(
+  nb,
+  style = "B",
+  zero.policy = TRUE
+)
+
+stopifnot(
+  nrow(adj_mat) == nrow(grid_graph),
+  ncol(adj_mat) == nrow(grid_graph),
+  isTRUE(all.equal(adj_mat, Matrix::t(adj_mat))),
+  all(Matrix::diag(adj_mat) == 0)
+)
+
+grid_lookup <- grid_used |>
+  sf::st_drop_geometry() |>
+  dplyr::select(
+    grid_id,
+    spatial_id
+  )
+
+# save this new change
+saveRDS(
+  grid_used,
+  file = file.path(grid_path, "grid_with_spatial_id.rds")
+)
+
+saveRDS(
+  grid_lookup,
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
+saveRDS(
+  nb,
+  file = file.path(adj_dir, "neighbor_list.rds")
+)
+
+saveRDS(
+  adj_mat,
+  file = file.path(adj_dir, "adjacency_mat.rds")
+)
+
+# Including spatial_id into model_df2, can be copied.
+
+grid_spatial_lookup <- readRDS(
+  "grid_spatial_lookup.rds"
+)
+
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,
+    by = "grid_id"
+  )
+
+# quick check
+stopifnot(
+  !anyNA(model_df2$spatial_id),
+  
+  dplyr::n_distinct(model_df2$spatial_id) ==
+    nrow(adj_mat),
+  
+  identical(
+    sort(unique(model_df2$spatial_id)),
+    seq_len(nrow(adj_mat))
+  )
+)
+
+bad_mapping <- model_df2 |>
+  sf::st_drop_geometry() |>
+  dplyr::distinct(
+    grid_id,
+    spatial_id
+  ) |>
+  dplyr::count(
+    grid_id
+  ) |>
+  dplyr::filter(
+    n != 1L
+  )
+
+stopifnot(
+  nrow(bad_mapping) == 0L
+)
+
 
 # 4) Setting up the model for the preliminary examination -------------------------------
 # Manually setting up and comparison
@@ -70,7 +175,7 @@ cmp_M <- ~
   beta_n2k(n2k_gauss_in, model = "linear") + #This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") + 
   area_off(log_A, model = "offset") + 
-  spatial(grid_id, model = "besag", graph = adj_mat) + #besag/bym/bym2
+  spatial(spatial_id, model = "besag", graph = adj_mat) + #besag/bym/bym2
   time(year, model = "ar1") #ar1/rw1/rw2/iid
 
 obs_M <- bru_obs(

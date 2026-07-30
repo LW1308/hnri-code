@@ -1252,13 +1252,77 @@ saveRDS(
   compress = "xz"
 )
 
+# EXTRA adj graph--------------------------------------------------
+adj_mat <- readRDS(
+  file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME, "adjacency_mat.rds")
+)
+
+cat(
+  "\n====================================================\n",
+  "Spatial graph/index compatibility check\n",
+  "====================================================\n",
+  sep = ""
+)
+
+n_graph <- nrow(adj_mat)
+
+grid_ids <- model_df2 |>
+  sf::st_drop_geometry() |>
+  dplyr::distinct(grid_id) |>
+  dplyr::arrange(grid_id)
+
+cat("Number of graph nodes:", n_graph, "\n")
+cat("Number of unique grid_id values:", nrow(grid_ids), "\n")
+cat("Minimum grid_id:", min(grid_ids$grid_id), "\n")
+cat("Maximum grid_id:", max(grid_ids$grid_id), "\n")
+
+
+cat(
+  "Are grid IDs exactly 1:n_graph? ",
+  identical(
+    as.integer(grid_ids$grid_id),
+    seq_len(n_graph)
+  ),
+  "\n"
+)
+
+grid_index_check <- grid_ids |>
+  dplyr::mutate(
+    expected_spatial_id = dplyr::row_number(),
+    
+    inside_graph_index_range =
+      grid_id >= 1 &
+      grid_id <= n_graph,
+    
+    equals_contiguous_index =
+      grid_id == expected_spatial_id
+  )
+
+print(
+  grid_index_check |>
+    dplyr::summarise(
+      n_grid_ids = dplyr::n(),
+      
+      n_inside_graph_range =
+        sum(inside_graph_index_range),
+      
+      n_outside_graph_range =
+        sum(!inside_graph_index_range),
+      
+      n_equal_contiguous_index =
+        sum(equals_contiguous_index),
+      
+      n_not_equal_contiguous_index =
+        sum(!equals_contiguous_index)
+    )
+)
 
 # 20) Final message -----------------------------------------------------
 
 message(
   paste0(
     "---------- End of E_0305 ",
-    "Indicator-component diagnostics generated. ----------"
+    "Indicator-component diagnosis generated. ----------"
   )
 )
 

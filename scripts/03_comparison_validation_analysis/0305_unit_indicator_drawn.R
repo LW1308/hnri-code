@@ -500,3 +500,4 @@ ggsave(
 
 message("---------- The end of 0305, maps of grid-indicator (means) are generated. -----------")
 
+# Problem need to be checked
