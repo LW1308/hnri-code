@@ -1,18 +1,21 @@
 ######################################################################
 # 0204_candidate_model_fitting.R
 # 
-# According to 0202(SWE, 5km, 2016-2025), the best structure of random effects is S3T4
-# It seems like quite unstable though, since 0203 while fitting the same model gives NA as a result
+# According to 0202(SWE, 5km, 2016-2025), the best structure of random effects is S3T4 in terms of WAIC
 # 
-# which is BYM2 RW1 according to family Zero-inflated negative binomial.
+# It's not overpassing NB yet, but we still want to see the full picture, which is without super_reporters_binary
+# just like NB.
+#
+# which is BYM2 iid according to family Zero-inflated negative binomial.
 # 
-# ZINB S3T2 (with pop_den as covariates in the extra-zero part)
+# ZINB S3T4 (with pop_den as covariates in the extra-zero part)
 # two candidates are models of interest, with and without super_reporters_binary
 # included in the list of covariates of the mean value linear terms
 #
 # With super_reporters_binary is already fitted in 0203, it is reused
 # pasted into another directory in this script.
-# 
+# So here we only deal with fitting the one without 
+#
 #######################################################################
 # 1) Loading -------------------------------------------------------------------
 library(sf)
@@ -30,7 +33,11 @@ TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 
-grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
 
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 
@@ -40,7 +47,7 @@ dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 adj_mat <- read_or_build(
   paste0(adj_dir, "/adjacency_mat.rds"),
   builder = function() {
-    nb <- poly2nb(grid_used, queen = TRUE)
+    nb <- poly2nb(grid_used, queen = TRUE, row.names = as.character(grid_used$spatial_id))
     adj <- nb2mat(nb, style = "B", zero.policy = TRUE)
     Matrix(adj, sparse = TRUE)
   }
@@ -62,8 +69,8 @@ if (!dir.exists(target_dir)) {
 }
 
 
-source_file <- file.path(source_dir, "fit_spatial_bym2_time_rw1.rds") # based on 5km SWE 2016-2025. S3T2 is the best, with super_reporters_binary, ZINB
-target_file <- file.path(target_dir, "fit_M2_ZINB_S3T2_binary.rds") # output name pattern
+source_file <- file.path(source_dir, "fit_spatial_bym2_time_iid.rds") # based on 5km SWE 2016-2025. S3T4 is the best, with super_reporters_binary, ZINB
+target_file <- file.path(target_dir, "fit_M2_ZINB_S3T4_binary.rds") # output name pattern
 
 if(file.exists(target_file)){
   message("Target file exists, no copy operation has been deployed: ", basename(target_file))
@@ -101,6 +108,11 @@ model_df2 <- model_df |>
     ) # now this is the binary super reporters, 0 is 0, otherwise 1.
   )
 
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
 
 cat("INLA version:\n")
 print(INLA::inla.version()) #need to be 26.06.08 or later to support 0nbinomial
@@ -115,10 +127,10 @@ cmp_M1 <- ~
   beta_n2k(n2k_gauss_in, model = "linear") + # This is Gaussian filtered n2k
   beta_pop_road_inter(int_pop_road, model = "linear") +
   area_off(log_A, model = "offset") +
-  spatial(grid_id, model = "bym2", graph = adj_mat) + # bym2 = S3
-  time(year, model = "rw1") # rw1 = T2
+  spatial(spatial_id, model = "bym2", graph = adj_mat) + # bym2 = S3
+  time(year, model = "iid") # iid = T4
 
-# S3T2 is the best specification of random effects, based on ZINB 5km SWE 2016-2025
+# S3T4 is the best specification of random effects, based on WAIC of ZINB with 5km SWE 2016-2025
 
 obs_M1 <- bru_obs(
   formula =
@@ -135,7 +147,7 @@ obs_M1 <- bru_obs(
 )
 
 fit_M1 <- read_or_build(
-  file.path(output_path, "fit_M1_ZINB_S3T2.rds"),
+  file.path(output_path, "fit_M1_ZINB_S3T4.rds"),
   builder = function() {
     bru(
       components = cmp_M1,
@@ -155,7 +167,7 @@ fit_M1 <- read_or_build(
 
 summary(fit_M1)
 
-message("Model fitting of ZINB family, after second examination, has been finished, random effects S3T2, inlabru version")
+message("Model fitting of ZINB family, after second examination, has been finished, random effects S3T4, inlabru version")
 
 
 

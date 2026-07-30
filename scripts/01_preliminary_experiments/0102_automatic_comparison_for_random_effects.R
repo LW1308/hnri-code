@@ -4,7 +4,7 @@
 # This is to generate a comparison to choose among
 # all candidates of random effects.  
 # The result is based on 5km resolution, 2016-2025
-# and all covariates with scale(log1p()) on everything, but 
+# and all covariates PLUS offset(STABILITY) with scale(log1p()) on everything, but 
 # super_reporters are not included. (interaction no these processing).
 
 # Pay attention to the used Gaussian filter, here it is based on rho=1 radius=3 
