@@ -31,6 +31,10 @@ TAG_TIME <- "2016-2025"
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
 
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
 model_df <- readRDS(paste0(grid_path, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", TAG_TIME, ".rds"))
 adj_dir <- file.path("data/processed/adjacency", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
