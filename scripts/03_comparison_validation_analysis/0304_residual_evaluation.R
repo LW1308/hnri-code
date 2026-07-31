@@ -1,6 +1,8 @@
 ############################################
 # 0304_residual_evaluation.R
 # 
+# RESET with mapping (spatial_id)
+#
 # This does not rely on 0301 
 # inlabru::generate() will be called again here
 # 
@@ -53,6 +55,14 @@ grid_path <- file.path("data/processed/grid_and_counts",
                        TAG_RESOLUTION,
                        TAG_TIME)
 
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
+
+
 
 model_df <- readRDS(
   file.path(
@@ -81,7 +91,11 @@ model_df2 <- model_df |>
     )
   )
 
-
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
 
 model_path <- file.path(
   "outputs/models/",
@@ -92,13 +106,13 @@ model_path <- file.path(
 
 fit_M1 <- readRDS(file.path(
   model_path,
-  "fit_M1_ZINB_S3T2.rds"
+  "fit_M1_ZINB_S3T4.rds"
 ))
 
 fit_M2 <- readRDS(
   file.path(
     model_path,
-    "fit_M2_ZINB_S3T2_binary.rds"
+    "fit_M2_ZINB_S3T4_binary.rds"
   )
 )
 
@@ -544,6 +558,7 @@ unit_information <- model_df2 |>
   select(
     unit_id,
     grid_id,
+    spatial_id, # RESET saves
     year,
     n_events,
     pop_den_in,
@@ -590,7 +605,6 @@ saveRDS(
 # Here so far these two maps have different color scale
 # Check the residual distribution, see what the problem is, since some extreme values drive nearly the whole picture into white
 
-grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_RESOLUTION, "_", "EPSG3006.rds"))
 
 residual_summary_sf_M1 <- residual_summary_M1 |>
   left_join(
