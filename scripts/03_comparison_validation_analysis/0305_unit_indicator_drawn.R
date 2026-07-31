@@ -1,6 +1,7 @@
 #########################################################
 # 0305_unit_indicator_drawn.R
 #
+# RESET mapping 
 # INDEPENDENT TO OTHER 03xx results
 #
 # DRAW-WISE Indicator per unit
@@ -40,6 +41,13 @@ grid_path <- file.path("data/processed/grid_and_counts",
                        TAG_TIME)
 
 
+grid_used <- readRDS(file.path(grid_path, "grid_with_spatial_id.rds"))
+
+grid_spatial_lookup <- readRDS(
+  file = file.path(grid_path, "grid_spatial_lookup.rds")
+)
+
+
 model_df <- readRDS(
   file.path(
     grid_path,
@@ -67,7 +75,11 @@ model_df2 <- model_df |>
     )
   )
 
-
+model_df2 <- model_df2 |>
+  dplyr::left_join(
+    grid_spatial_lookup,# adding spatial_id
+    by = "grid_id"
+  )
 
 model_path <- file.path(
   "outputs/models/",
@@ -78,13 +90,13 @@ model_path <- file.path(
 
 fit_M1 <- readRDS(file.path(
   model_path,
-  "fit_M1_ZINB_S3T2.rds"
+  "fit_M1_ZINB_S3T4.rds"
 ))
 
 fit_M2 <- readRDS(
   file.path(
     model_path,
-    "fit_M2_ZINB_S3T2_binary.rds"
+    "fit_M2_ZINB_S3T4_binary.rds"
   )
 )
 
