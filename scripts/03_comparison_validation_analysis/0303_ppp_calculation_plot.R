@@ -1,6 +1,8 @@
 ##################################################
 # 0303_ppp_calculation_plot.R
 # 
+# Based on RESET 02 series
+#
 # mean_y is the mean value of counts
 # p_high is the ratio of counts equal to or greater than 2
 #
