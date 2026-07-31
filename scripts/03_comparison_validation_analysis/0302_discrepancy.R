@@ -1,5 +1,7 @@
 ######################################################
 # 0302_discrepancy.R
+##
+# RESET FOR MAPPING (spatial_id), based on reset fitted model
 #
 # This is to generate the discrepancy between replicated 0 ratio
 # and observed 0 ratio across all observation units
