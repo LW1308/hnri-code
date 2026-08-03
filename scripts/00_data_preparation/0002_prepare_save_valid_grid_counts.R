@@ -27,7 +27,7 @@ BAD_PROTOCOL <- c("P20", "P60", "P62")
 CELL_M <- 10000  # 5000, 10000, 20000, etc. Decide resolution
 
 TAG_COUNTRY <- "SWE"
-TAG_CELLKM <- paste0(CELL_M / 1000, "km")
+TAG_CELLKM <- paste0(CELL_M / 1000, "km") # In the future it is called as TAG_RESOLUTION and being changed manually.
 TAG_YEARS <- paste0(YEAR_MIN, "-", YEAR_MAX)
 out_dir <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_CELLKM, TAG_YEARS)
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -169,6 +169,8 @@ grid_valid <- grid_raw |>
     A_valid_km2 = pmax(A_land_including_lakes_km2 - lake_km2, 0) # This is the A_s that is written in the formula.
   ) # here A_valid_km2 is equivalent to the A_with_no_lakes_XXXXXX in the previous work
 
+grid_with_lake_stats <- grid_valid
+
 # Define "all-lake" with tolerance 
 TH <- 0.999  # 99.9% lake coverage inside the (landmask-clipped) cell, we call this grid is "all (made of) lake"
 drop_ids <- grid_valid |>
@@ -197,7 +199,7 @@ se_pts_valid_joined_3006 <- st_join(
 )
 
 message(
-  "Kept points in valid area outside lakes: ",
+  "Kept points in valid area outside full lakes: ",
   nrow(se_pts_valid_joined_3006), " / ", nrow(se_pts_land_3006),
   " (", round(nrow(se_pts_valid_joined_3006) / nrow(se_pts_land_3006), 3), ")"
 )
@@ -244,7 +246,7 @@ grid_valid_path <- file.path(out_dir, paste0("grid_valid_no_lakes_", TAG_COUNTRY
 st_write(grid_valid, grid_valid_path, delete_dsn = TRUE, quiet = TRUE)
 saveRDS(grid_valid, file.path(out_dir, paste0("grid_valid_no_lakes_", TAG_COUNTRY, "_", TAG_CELLKM, "_EPSG3006.rds")))
 
-# Final valid events only: outside ocean/sea and outside HydroLAKES polygons.
+# Final valid events only: outside ocean/sea and outside full HydroLAKES polygons.
 events_valid_path <- file.path(out_dir, paste0("events_points_valid_no_lakes_", TAG_COUNTRY, "_", TAG_YEARS, "_EPSG4326.gpkg"))
 st_write(se_pts_valid_joined_wgs, events_valid_path, delete_dsn = TRUE, quiet = TRUE)
 
@@ -274,7 +276,7 @@ metadata <- list(
   cell_m = CELL_M,
   crs_metric = "EPSG:3006",
   effective_area_column = "A_valid_km2",
-  event_filter = "within Sweden land mask and outside HydroLAKES polygons",
+  event_filter = "within Sweden land mask and outside full HydroLAKES polygons",
   bad_protocol_removed = BAD_PROTOCOL,
   output_dir = out_dir
 )
