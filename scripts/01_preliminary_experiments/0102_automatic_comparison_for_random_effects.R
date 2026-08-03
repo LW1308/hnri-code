@@ -4,7 +4,8 @@
 # This is to generate a comparison to choose among
 # all candidates of random effects.  
 # The result is based on 5km resolution, 2016-2025
-# and all covariates PLUS offset(STABILITY) with scale(log1p()) on everything, but 
+# and all covariates PLUS offset(STABILITY) with scale(log(), together with new 
+# threshold on the grid) on everything, but 
 # super_reporters are not included. (interaction no these processing).
 
 # Pay attention to the used Gaussian filter, here it is based on rho=1 radius=3 
@@ -47,7 +48,7 @@ dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 # 2) Preprocessing of the covariates -----------------------------------
 model_df2 <- model_df |>
   mutate(
-    log_A = log1p(A_valid_km2),
+    log_A = log(A_valid_km2),
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     road_den_in = as.numeric(scale(log1p(road_density))),
     # Here the Gaussian filtered is used

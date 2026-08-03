@@ -36,7 +36,7 @@ grid_used <- readRDS(paste0(grid_path, "/grid_valid_no_lakes_", TAG_COUNTRY, "_"
 grid_used <- grid_used |>
   arrange(grid_id) |>
   mutate(
-    spatial_id = row_number()
+    spatial_id = row_number() #generate spatial_id to unify the mapping
   ) # makes it coordinate with indices in the adj_mat
 stopifnot(
   !anyDuplicated(grid_used$grid_id),
@@ -55,7 +55,7 @@ dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 # 2) Preprocessing of the covariates -----------------------------------
 model_df2 <- model_df |>
   mutate(
-    log_A = log1p(A_valid_km2),
+    log_A = log(A_valid_km2),
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     road_den_in = as.numeric(scale(log1p(road_density))),
     # Here the Gaussian filtered is used
@@ -196,8 +196,7 @@ fit_M <- bru(
 )
 summary(fit_M)
 
-# In the following experiments S3T2 is selected. For both with and without super_reporters
-
+# 0101 will create the items necessary for fixing the mapping
 
 
 

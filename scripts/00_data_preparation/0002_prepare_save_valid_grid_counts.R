@@ -206,7 +206,7 @@ se_pts_valid_joined_3006 <- st_join(
 )
 
 message(
-  "Kept points in valid area outside full lakes: ",
+  "Kept points in valid grids outside full lakes: ",
   nrow(se_pts_valid_joined_3006), " / ", nrow(se_pts_land_3006),
   " (", round(nrow(se_pts_valid_joined_3006) / nrow(se_pts_land_3006), 3), ")"
 )
