@@ -17,7 +17,7 @@ library(terra)
 sf::sf_use_s2(FALSE)
 
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "10km"
+TAG_RESOLUTION <- "5km"
 TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
