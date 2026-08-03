@@ -15,7 +15,7 @@ sf::sf_use_s2(FALSE)
 
 # ---- Paths -----
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "10km" #5km, 20km, corresponding to 0002.
+TAG_RESOLUTION <- "5km" #5km, 10km, 20km, corresponding to 0002.
 TAG_TIME <- "2016-2025"
 
 art_dir <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
@@ -99,7 +99,7 @@ model_df2 <- model_df |>
 
 saveRDS(model_df2, file.path(art_dir, paste0("model_df_road_grid_counts_no_lakes_",TAG_COUNTRY,"_",TAG_RESOLUTION,"_",TAG_TIME,".rds")))
 #write.csv(model_df2, file.path(art_dir, "model_df_counts_pop_road_SWE_5km_2019-2025.csv"), row.names = FALSE)
-
+message("------------------------------- The end of 0003. ----------------------------------------")
 
 # Below are purely optional
 # -------------------------- 6) Sanity checks ----------------------------------------
