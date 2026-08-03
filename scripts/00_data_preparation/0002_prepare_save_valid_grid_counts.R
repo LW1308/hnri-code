@@ -1,5 +1,5 @@
 ############################################
-# 02_prepare_save_valid_grid_counts.R
+# 0002_prepare_save_valid_grid_counts.R
 # Purpose: build Sweden valid-area grid, remove ocean + lakes, join events,
 #          aggregate counts, and save results.
 ############################################
@@ -24,7 +24,7 @@ HYDROLAKES_SHP <- "data/raw/HydroLAKES_polys_v10.gdb.zip"
 YEAR_MIN <- 2016
 YEAR_MAX <- 2025
 BAD_PROTOCOL <- c("P20", "P60", "P62")
-CELL_M <- 5000  # 5000, 10000, 20000, etc. Decide resolution
+CELL_M <- 10000  # 5000, 10000, 20000, etc. Decide resolution
 
 TAG_COUNTRY <- "SWE"
 TAG_CELLKM <- paste0(CELL_M / 1000, "km")

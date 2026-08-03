@@ -14,14 +14,20 @@ library(dplyr)
 sf::sf_use_s2(FALSE)
 
 # ---- Paths -----
-art_dir <- "data/processed/grid_and_counts/SWE/5km/2016-2025"
+TAG_COUNTRY <- "SWE"
+TAG_RESOLUTION <- "10km" #5km, 20km, corresponding to 0002.
+TAG_TIME <- "2016-2025"
+
+art_dir <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
+
+#art_dir <- "data/processed/grid_and_counts/SWE/5km/2016-2025"
 pbf_path <- "data/raw/road_data/sweden-260304.osm.pbf"
 
 # ---- Load existing artifacts -----
 
-grid_keep <- readRDS(file.path(art_dir, "grid_valid_no_lakes_SWE_5km_EPSG3006.rds"))
+grid_keep <- readRDS(file.path(art_dir, paste0("grid_valid_no_lakes_SWE_",TAG_RESOLUTION, "_EPSG3006.rds")))
 # model_df is, together with model_df2, in the future, the combination of grid info and all variables 
-model_df  <- read.csv(file.path(art_dir, "grid_counts_valid_no_lakes_SWE_5km_2016-2025.csv"))
+model_df  <- read.csv(file.path(art_dir, paste0("grid_counts_valid_no_lakes_SWE_", TAG_RESOLUTION,"_2016-2025.csv")))
 
 # ---------------- Read roads from PBF (offline) --------------
 library(osmextract)
@@ -49,7 +55,7 @@ roads_3006 <- roads_3006 |> distinct(osm_id, .keep_all = TRUE)
 
 # save the road here, do not have to read pbf again
 dir.create("data/processed/osm_offline", recursive = TRUE, showWarnings = FALSE)
-st_write(roads_3006, "data/processed/osm_offline/roads_SWE_fromPBF_EPSG3006.gpkg", delete_dsn = TRUE)
+st_write(roads_3006, paste0("data/processed/osm_offline/roads_", TAG_COUNTRY, "_",TAG_RESOLUTION,"_fromPBF_EPSG3006.gpkg"), delete_dsn = TRUE)
 
 # ---- 3) Road -> grid length ------------------------------
 # poly intersect line -> section in each grid
@@ -91,7 +97,7 @@ model_df2 <- model_df |>
 #saveRDS(grid_road, file.path(art_dir, "grid_road_SWE_5km_fromPBF.rds"))
 #write.csv(grid_road, file.path(art_dir, "grid_road_SWE_5km_fromPBF.csv"), row.names = FALSE)
 
-saveRDS(model_df2, file.path(art_dir, "model_df_road_grid_counts_no_lakes_SWE_5km_2016-2025.rds"))
+saveRDS(model_df2, file.path(art_dir, paste0("model_df_road_grid_counts_no_lakes_",TAG_COUNTRY,"_",TAG_RESOLUTION,"_",TAG_TIME,".rds")))
 #write.csv(model_df2, file.path(art_dir, "model_df_counts_pop_road_SWE_5km_2019-2025.csv"), row.names = FALSE)
 
 

@@ -17,7 +17,7 @@ library(tidyr)
 sf::sf_use_s2(FALSE)
 
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "5km"
+TAG_RESOLUTION <- "10km"
 TAG_TIME <- "2016-2025"
 
 
@@ -28,7 +28,7 @@ YEAR_MAX <- 2025
 BAD_PROTOCOL <- c("P20", "P60", "P62")
 
 events_clean <- read.csv(file.path("data/processed/grid_and_counts/", TAG_COUNTRY, 
-                                 TAG_RESOLUTION, TAG_TIME, "events_table_valid_no_lakes_SWE_2016-2025.csv")) |>
+                                 TAG_RESOLUTION, TAG_TIME, paste0("events_table_valid_no_lakes_",TAG_COUNTRY,"_",TAG_TIME,".csv"))) |>
   select(
     LONGITUDE,
     LATITUDE,
@@ -81,7 +81,7 @@ entropy_result <- events_clean |>
 # 4) Combination with model_df ---------------------------------------------
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
 
-model_df <- readRDS(file.path(grid_path, "model_df_with_n2k_pop_roadSWE_5km_2016-2025.rds"))
+model_df <- readRDS(file.path(grid_path, paste0("model_df_with_n2k_pop_road",TAG_COUNTRY,"_",TAG_RESOLUTION,"_",TAG_TIME,".rds")))
 
 model_df2 <- model_df |>
   left_join(entropy_result, by = c("grid_id", "year")) |>

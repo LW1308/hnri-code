@@ -271,7 +271,7 @@ p_M2 <- indicator_summary |>
 ggplot2::ggsave(
   filename = file.path(
     figure_path,
-    "regional_national_indicator_M1.png"
+    paste0("regional_national_indicator_M1_", N_DRAWS, "draws.png")
   ),
   plot = p_M1,
   width = 9,
@@ -283,7 +283,7 @@ ggplot2::ggsave(
 ggplot2::ggsave(
   filename = file.path(
     figure_path,
-    "regional_national_indicator_M2.png"
+    paste0("regional_national_indicator_M2_", N_DRAWS, "draws.png")
   ),
   plot = p_M2,
   width = 9,
