@@ -1,9 +1,11 @@
 ##################################################
 # 0203_automatic_comparison_for_random_effects_ZINB.R
 #
-# THE RESET, S3T4 IS BASED ON THE RESULT OF 0102 RESET
 # MAPPING RESET IS APPLIED HERE
 #
+# From 0201 and 0202, according to WAIC, ZINB does not outperform NB, and the model with 
+# super_reporters_binary performs better. Therefore, It is interesting to see the comparison
+# among ZINB + srb, revealing which combination works the best.
 #
 # This is to generate a comparison to choose among
 # all candidates of random effects.  
