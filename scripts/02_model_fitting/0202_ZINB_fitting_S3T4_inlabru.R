@@ -59,7 +59,7 @@ dir.create(output_path, showWarnings = FALSE, recursive = TRUE)
 
 model_df2 <- model_df |>
   mutate(
-    log_A = as.numeric(log1p(A_valid_km2)),
+    log_A = as.numeric(log(A_valid_km2)),
     pop_den_in = as.numeric(scale(log1p(pop_density))), #used in both NB part and extra zero part
     road_den_in = as.numeric(scale(log1p(road_density))),
     n2k_gauss_in = as.numeric(scale(n2k_gauss_log)),

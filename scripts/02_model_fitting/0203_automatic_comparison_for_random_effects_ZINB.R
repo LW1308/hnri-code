@@ -1,14 +1,9 @@
 ##################################################
 # 0203_automatic_comparison_for_random_effects_ZINB.R
 #
-# THE RESET, S3T4 IS BASED ON THE RESULT OF 0102RESET
-# From the new WAIC and DIC from 0202 it can be seen that ZINB does NOT REALLY
-# outperforms with S3T4, but what is perhaps the best 
-# combination for ZINB? therefore there is a 2nd cycle comparison? 
-# I am curious if one combination in this family can perform better than 
-# the best one without super_reporters_binary in NB family.
-# 
+# THE RESET, S3T4 IS BASED ON THE RESULT OF 0102 RESET
 # MAPPING RESET IS APPLIED HERE
+#
 #
 # This is to generate a comparison to choose among
 # all candidates of random effects.  
@@ -54,7 +49,7 @@ dir.create(adj_dir, showWarnings = FALSE, recursive = TRUE)
 # 2) Preprocessing of the covariates -----------------------------------
 model_df2 <- model_df |>
   mutate(
-    log_A = log1p(A_valid_km2),
+    log_A = log(A_valid_km2),
     pop_den_in = as.numeric(scale(log1p(pop_density))),
     road_den_in = as.numeric(scale(log1p(road_density))),
     # Here the Gaussian filtered is used

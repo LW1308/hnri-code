@@ -1,11 +1,8 @@
 ######################################################################
 # 0204_candidate_model_fitting.R
 # 
-# According to 0202(SWE, 5km, 2016-2025), the best structure of random effects is S3T4 in terms of WAIC
+# According to 0(SWE, 5km, 2016-2025), the best structure of random effects is
 # 
-# It's not overpassing NB yet, but we still want to see the full picture, which is without super_reporters_binary
-# just like NB.
-#
 # This is a little duplicated with 0202 since in this RESET based on WAIC, S3T4 is chosen again
 # If another rdm combination is chosen, e.g. S3T1 by DIC, then 0204 needs running again to gain
 # the one without super_reporters_binary in the workflow. In this duplicated situation I choose to use
@@ -15,7 +12,7 @@
 # 
 # ZINB S3T4 (with pop_den as covariates in the extra-zero part)
 # two candidates are models of interest, with and without super_reporters_binary
-# included in the list of covariates of the mean value linear terms
+# included in the list of covariates of the linear terms of the main value
 #
 # With super_reporters_binary is already fitted in 0203, it is reused
 # pasted into another directory in this script.
