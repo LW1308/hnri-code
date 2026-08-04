@@ -1,7 +1,8 @@
 ######################################################################
 # 0204_candidate_model_fitting.R
 # 
-# According to 0(SWE, 5km, 2016-2025), the best structure of random effects is
+# According to 0203(SWE, 5km, 2016-2025), the best structure of random effects for ZINB
+# is 
 # 
 # This is a little duplicated with 0202 since in this RESET based on WAIC, S3T4 is chosen again
 # If another rdm combination is chosen, e.g. S3T1 by DIC, then 0204 needs running again to gain
