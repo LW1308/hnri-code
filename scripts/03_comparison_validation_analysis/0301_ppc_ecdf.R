@@ -1,7 +1,7 @@
 ################################################################
 # 0301_ppc_ecdf.R
 # RESET FOR MAPPING (spatial_id)
-# This is for posterior predictive ECDF comparison. FOR ZINB FAMILY here
+# This is for posterior predictive ECDF comparison. FOR Negative Binomial FAMILY here
 #
 # This script is to generate the ecdf of observed and model-fitted
 # count data. This is a way of model comparison.
@@ -119,14 +119,14 @@ model_dir <- file.path(
 fit_M1 <- readRDS(
   file.path(
     model_dir,
-    "fit_M1_ZINB_S3T4.rds"
+    "fit_M1_NB_S3T4.rds"
   )
 )
 
 fit_M2 <- readRDS(
   file.path(
     model_dir,
-    "fit_M2_ZINB_S3T4_binary.rds"
+    "fit_M2_NB_S3T4_binary.rds"
   )
 )
 
@@ -144,8 +144,8 @@ gc()
 # THESE FORMULAS MUST REPRODUCE THE EXACT 0nbinomial LIKELIHOOD
 # USED WHEN EACH MODEL WAS FITTED
 
-replicate_formula_M1 <- ~ {
-  eta_count <- (
+replicate_formula_M1 <- ~ simulate_nb(
+  mu = exp(
     Intercept +
       beta_pop_den +
       beta_road_den +
@@ -154,67 +154,24 @@ replicate_formula_M1 <- ~ {
       area_off +
       spatial +
       time
-  ) # eta here is the linear terms
-  
-  # mean of negative binomial component
-  mu <- exp(eta_count)
-  
-  # linear predictor of the extra zero component
-  eta_zero <- (
-    beta0_for_0nbinomial_observations +
-      beta1_for_0nbinomial_observations + pop_den_in
-  )
-  
-  # probability of entering the extra zero component
-  zero_probability <- stats::plogis(eta_zero)
-  
-  # Negative binomial size parameter
-  # SEEMS LIKE THIS size IN INLA IS TREATED IN LOG SCALE, HERE IT NEED TO BE ADJUSTED
-  nb_size <- exp(size_for_0nbinomial_observations)
-  
-  # Generate one replicated integer count for each observation unit
-  simulate_zinb_variant0(
-    mu = mu,
-    size = nb_size,
-    zero_probability = zero_probability
-  )
-}
+    ),
+  size = size_for_nbinomial_observations
+)
 
-replicate_formula_M2 <- ~ {
-  eta_count <- (
+replicate_formula_M2 <- ~ simulate_nb(
+  mu = exp(
     Intercept +
       beta_pop_den +
-      beta_road_den +
-      beta_n2k +
-      beta_pop_road_inter +
-      beta_super_reporters_binary +
+      beta_road_den + 
+      beta_n2k + 
+      beta_pop_road_inter + 
+      beta_super_reporters_binary + 
       area_off +
       spatial +
       time
-  ) # eta here is the linear terms
-  
-  # mean of negative binomial component
-  mu <- exp(eta_count)
-  
-  # linear predictor of the extra zero component
-  eta_zero <- (
-    beta0_for_0nbinomial_observations +
-      beta1_for_0nbinomial_observations + pop_den_in
-  )
-  
-  # probability of entering the extra zero component
-  zero_probability <- stats::plogis(eta_zero)
-  
-  # Negative binomial size parameter
-  nb_size <- exp(size_for_0nbinomial_observations)
-  
-  # Generate one replicated integer count for each observation unit
-  simulate_zinb_variant0(
-    mu = mu,
-    size = nb_size,
-    zero_probability = zero_probability
-  )
-}
+  ),
+  size = size_for_nbinomial_observations
+)
 
 
 model_specs <- list(

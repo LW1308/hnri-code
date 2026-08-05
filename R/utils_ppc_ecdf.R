@@ -492,7 +492,7 @@ plot_ppc_ecdf <- function(
 }
 
 
-# 8) 0nbinomial simulator -------------------------------------
+# 8) 0nbinomial simulator (Archived)-------------------------------------
 simulate_zinb_variant0 <- function(
   mu,
   size,
@@ -545,5 +545,53 @@ simulate_zinb_variant0 <- function(
   
   as.integer(yrep)
 }
+
+
+
+# 9) NB simulator ----------------------------------
+
+simulate_nb <- function(
+  mu, 
+  size
+){
+  n <- length(mu)
+  if (length(size) == 1L) {
+    size <- rep(size, n)
+  }
+  
+  if (length(size) != n) {
+    stop("size must have length 1 or length(mu).")
+  }
+  
+  if (any(!is.finite(mu)) || any(mu < 0)) {
+    stop("mu must be finite and non-negative.")
+  }
+  
+  if (any(!is.finite(size)) || any(size <= 0)) {
+    stop("size must be finite and positive.")
+  }
+  
+  as.integer(
+    stats::rnbinom(
+      n = n,
+      mu = mu,
+      size = size
+    )
+  )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
