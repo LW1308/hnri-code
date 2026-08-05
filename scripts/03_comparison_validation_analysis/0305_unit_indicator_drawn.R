@@ -90,13 +90,13 @@ model_path <- file.path(
 
 fit_M1 <- readRDS(file.path(
   model_path,
-  "fit_M1_ZINB_S3T4.rds"
+  "fit_M1_NB_S3T4.rds"
 ))
 
 fit_M2 <- readRDS(
   file.path(
     model_path,
-    "fit_M2_ZINB_S3T4_binary.rds"
+    "fit_M2_NB_S3T4_binary.rds"
   )
 )
 
@@ -334,16 +334,16 @@ saveRDS(
 
 
 # 5) Connect indicator summary with grid geometry --------------------
-grid_used <- readRDS(
-  file.path(
-    grid_path,
-    paste0(
-      "grid_valid_no_lakes_",
-      TAG_COUNTRY, "_",
-      TAG_RESOLUTION, "_EPSG3006.rds"
-    )
-  )
-)
+#grid_used <- readRDS(
+#  file.path(
+#    grid_path,
+#    paste0(
+#      "grid_valid_no_lakes_",
+#      TAG_COUNTRY, "_",
+#      TAG_RESOLUTION, "_EPSG3006.rds"
+#    )
+#  )
+#)
 
 indicator_summary_sf_M1 <- indicator_summary_M1 |>
   left_join(
