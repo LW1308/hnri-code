@@ -155,7 +155,7 @@ replicate_formula_M1 <- ~ simulate_nb(
       spatial +
       time
     ),
-  size = size_for_the_nbinomial_observations_1/overdispersion_
+  size = `size_for_the_nbinomial_observations_1/overdispersion_`
 )
 
 replicate_formula_M2 <- ~ simulate_nb(
@@ -170,7 +170,7 @@ replicate_formula_M2 <- ~ simulate_nb(
       spatial +
       time
   ),
-  size = size_for_the_nbinomial_observations_1/overdispersion_
+  size = `size_for_the_nbinomial_observations_1/overdispersion_`
 )
 
 
