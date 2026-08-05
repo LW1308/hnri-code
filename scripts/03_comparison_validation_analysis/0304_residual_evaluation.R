@@ -1,30 +1,28 @@
 ############################################
 # 0304_residual_evaluation.R
-# 
-# RESET with mapping (spatial_id)
+# RESET applied
 #
 # This does not rely on 0301 
-# inlabru::generate() will be called again here
+# inlabru::generate() will be called again here. Same as 0301, 
+# based on joint posterior draws
 # 
 # This is to realize the residual test suggested.
 # Pearson residuals. Here specifically some points need clarifying.
 #
 # \hat{\mu}_{s,t} is here interpreted as the approximation
 # of posterior mean value of counts at unit (s,t) under
-# family = 0nbinomial. Technically the approximation here is calculated by averaging 
-# samples of posterior mean value \mu_{s,t}, each of which is formed, 
-# with respect to the corresponding theoretical formula of 0nbinomial, by
-# one set of (hyper)parameter samples drawn from the joint posterior   
-# distribution approximated from the selected fitted model.
-#
-# The same principle (making use of one set of (hyper)parameter samples to evaluate 
+# family = nbinomial. Technically the approximation here is calculated by averaging 
+# samples of joint posterior mean value \mu_{s,t}, each of which is formed, 
+# with respect to the corresponding theoretical formula of nbinomial.
+
+# The same principle (making use of corresponding (hyper)parameter samples to evaluate 
 # the theoretical formula to obtain the targeted value's one sample, then averaging across these
 # samples of target) is also applied to
 # the denominator of the residual. Var(Y_{s,t}|\hat{\mu}_{s,t}) to be specific.
 #
 # Plots are generated and saved.
 # Some valuable (interim) results are saved for possible future/reproducing the result. 
-# family = "0nbinomial" variant = 0
+# family = "nbinomial"
 #
 ###########################################
 
@@ -38,7 +36,7 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 
-source("R/utils_0nbinomial_pearson.R")
+source("R/utils_nbinomial_pearson.R")
 source("R/utils_io.R")
 # 1) Tags and parameters  -----------------------------------------------
 
@@ -106,13 +104,13 @@ model_path <- file.path(
 
 fit_M1 <- readRDS(file.path(
   model_path,
-  "fit_M1_ZINB_S3T4.rds"
+  "fit_M1_NB_S3T4.rds"
 ))
 
 fit_M2 <- readRDS(
   file.path(
     model_path,
-    "fit_M2_ZINB_S3T4_binary.rds"
+    "fit_M2_NB_S3T4_binary.rds"
   )
 )
 
@@ -205,6 +203,7 @@ dir.create(
 
 
 # 3) Generate joint posterior quantities --------------------------------
+# 0nbinomial ARCHIVE
 # The target here is to obtain the draw-wise components from the fitted model
 # to calculate residuals further.
 #   DETAILS: ---------------------------------------------
@@ -309,7 +308,7 @@ dir.create(
 #)
 
 posterior_generated_M1 <- read_or_build(
-   file.path(output_dir, paste0("generate_joint_posterior_raw_M1_",N_DRAWS,"draws.rds")),
+   file.path(output_dir, paste0("generate_joint_posterior_NB_M1_",N_DRAWS,"draws.rds")),
    builder = function(){
      inlabru::generate(
          fit_M1,
@@ -330,33 +329,19 @@ posterior_generated_M1 <- read_or_build(
              time + 
              log_A,
           
-       
-           # these (hyper)parameters are not really components of the model formula
-           # they are something included in the likelihood (simple)
-           # inlabru should not be able to automatically map them
-           eta_zero = 
-             beta0_for_0nbinomial_observations +
-             beta1_for_0nbinomial_observations * 
-             pop_den_in,
-           
-           # from E_inspect
-           log_size_nb = size_for_0nbinomial_observations,
-           
-           size_nb = 
-            exp(size_for_0nbinomial_observations)
-           
-         ),
+
+           size_nb = `size_for_the_nbinomial_observations_1/overdispersion_`,
          
          n.samples = N_DRAWS,
          seed = SEED
          
-       )
+       ))
    }
 )
 
 
 posterior_generated_M2 <- read_or_build(
-  file.path(output_dir, paste0("generate_joint_posterior_raw_M2_",N_DRAWS,"draws.rds")),
+  file.path(output_dir, paste0("generate_joint_posterior_NB_M2_",N_DRAWS,"draws.rds")),
   builder = function(){
     inlabru::generate(
       fit_M2,
@@ -377,21 +362,7 @@ posterior_generated_M2 <- read_or_build(
           spatial + 
           time + 
           log_A,
-        
-        
-        # these (hyper)parameters are not really components of the model formula
-        # they are something included in the likelihood (simple)
-        # inlabru should not be able to automatically map them
-        eta_zero = 
-          beta0_for_0nbinomial_observations +
-          beta1_for_0nbinomial_observations * 
-          pop_den_in,
-        
-        # from E_inspect
-        log_size_nb = size_for_0nbinomial_observations,
-        
-        size_nb = 
-          exp(size_for_0nbinomial_observations)
+        size_nb = `size_for_the_nbinomial_observations_1/overdispersion_`
         
       ),
       
@@ -444,65 +415,14 @@ if (length(posterior_generated_M1) != N_DRAWS) {
 #)
 
 # 5) Convert one posterior draw into moments and residuals --------------------
-# To process each sample drawn out of posterior distribution into moments and residuals of interest
-process_one_sample <- function(
-  sample_df,
-  sample_id,
-  evaluation_data
-){
-  required_columns <- c(
-    "eta_nb",
-    "eta_zero",
-    "log_size_nb",
-    "size_nb"
-  )
-  
-  missing_columns <- setdiff(
-    required_columns,
-    names(sample_df)
-  )
-  if (nrow(sample_df) != nrow(evaluation_data)) {
-    stop(
-      "Generated sample has ",
-      nrow(sample_df),
-      " rows, whereas evaluation_data has ",
-      nrow(evaluation_data),
-      " rows."
-    )
-  }
-  
-  # Making use of functions in R/ with utils
-  moments <- zinb_moments(
-    eta_nb = sample_df$eta_nb,
-    eta_zero = sample_df$eta_zero,
-    size_nb = sample_df$size_nb
-  )
-  
-  moments |>
-    tibble::as_tibble() |>
-    dplyr::mutate(
-      sample_id = sample_id,
-      unit_id = evaluation_data$unit_id,
-      grid_id = evaluation_data$grid_id,
-      year = evaluation_data$year,
-      observed = evaluation_data$n_events,
-      # here is of course draw-wise pearson residual
-      # not really using add_pearson_residual() for some ids above
-      pearson_residual = (.data$observed - .data$mean_y) /
-        sqrt(.data$var_y),
-    
-      log_size_nb = sample_df$log_size_nb,
-      
-      .before = 1
-      )
-}
+# Now involved in utils/
 
 # 6) Posterior Pearson draw-wise residuals for all draws -----------------------
 # map2_dfr(list1 list2 f(.x, .y, ...)); .x .y is i-th element in list1, list2 respectively in the i-th run 
 posterior_residual_draws_M1 <- map2_dfr(
   posterior_generated_M1,
   seq_along(posterior_generated_M1),
-  ~ process_one_sample(
+  ~ process_one_nb_sample(
     sample_df = .x,
     sample_id = .y,
     evaluation_data = model_df2
@@ -513,7 +433,7 @@ posterior_residual_draws_M1 <- map2_dfr(
 posterior_residual_draws_M2 <- map2_dfr(
   posterior_generated_M2,
   seq_along(posterior_generated_M2),
-  ~ process_one_sample(
+  ~ process_one_nb_sample(
     sample_df = .x,
     sample_id = .y,
     evaluation_data = model_df2
