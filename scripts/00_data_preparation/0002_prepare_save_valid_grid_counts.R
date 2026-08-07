@@ -26,7 +26,7 @@ HYDROLAKES_SHP <- "data/raw/HydroLAKES_polys_v10.gdb.zip"
 YEAR_MIN <- 2016
 YEAR_MAX <- 2025
 BAD_PROTOCOL <- c("P20", "P60", "P62")
-CELL_M <- 5000  # 5000, 10000, 20000, etc. Decide resolution
+CELL_M <- 10000  # 5000, 10000, 20000, etc. Decide resolution
 
 TAG_COUNTRY <- "SWE"
 TAG_CELLKM <- paste0(CELL_M / 1000, "km") # In the future it is called as TAG_RESOLUTION and being changed manually.
@@ -178,6 +178,11 @@ grid_with_lake_stats <- grid_valid
 TH <- (CELL_M * CELL_M - 2500000)/(CELL_M*CELL_M) # any grid with less than 2.5km2 land area will be deleted from the grid set.
 #old version
 #TH <- 0.999  # 99.9% lake coverage inside the (landmask-clipped) cell, we call this grid is "all (made of) lake"
+
+if (TH <= 0){
+  stop("The cell size itself is less than 2.5km2, which is not allowed.")
+}
+
 
 # Lake coverage equal to or greater than TH is dropped
 drop_ids <- grid_valid |>
