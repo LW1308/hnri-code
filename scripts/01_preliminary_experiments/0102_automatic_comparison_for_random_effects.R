@@ -15,6 +15,8 @@
 # to covariates input
 
 # THIS IS THE AUTOMATIC VERSION OF 0101
+# FOR 10km and other resolution change this is not necessary to run 0102 again, 
+# since the random effect combination has been selected.
 #################################################
 
 # 1) Loading --------------------------------------

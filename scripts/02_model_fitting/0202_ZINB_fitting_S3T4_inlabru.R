@@ -22,6 +22,8 @@
 # The covariate used in the extra zero part is specified as
 # intercept + pop_den_in
 #
+# Since NB is chosen through the comparison based on 5km, this is not needed for 10km resolution
+#
 ###############################################################
 
 # 1) Loading -----------------------------------------
