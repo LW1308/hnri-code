@@ -17,7 +17,7 @@ library(terra)
 sf::sf_use_s2(FALSE)
 
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "10km"
+TAG_RESOLUTION <- "20km"
 TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
@@ -177,7 +177,7 @@ saveRDS(n2k_raw_yearly, paste0("data/interim/n2k_raw_yearly_", TAG_COUNTRY, "_10
 
 # 5) Gaussian filtering weight related definitions --------------------------------------
 # This is manually set, the same number of TAG_RESOLUTION by METER
-CELL_M <- 10000 # 5000 for 5km grid
+CELL_M <- 20000 # 5000 for 5km grid
 
 # radius and rho (neighborhood; smooth scale) are assigned here kinda arbitrarily
 
