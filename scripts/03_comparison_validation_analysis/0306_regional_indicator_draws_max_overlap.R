@@ -196,11 +196,15 @@ indicator_draws_both <- dplyr::bind_rows(
   indicator_draws_M2
 )
 
+
 # 5) Posterior summaries -----------------------------------------------
 
 indicator_summary <- summarise_indicator_draws(
   indicator_draws_both
 )
+
+# for dynamic continuous x breaks in the plot
+year_breaks <- sort(unique(indicator_summary$year))
 
 saveRDS(
   grid_region_key,
@@ -243,6 +247,11 @@ p_M1 <- indicator_summary |>
     style = "ribbon",
     interval = "ci95"
   ) +
+  scale_x_continuous(
+    breaks = year_breaks,
+    labels = year_breaks
+  ) +
+  
   ggplot2::labs(
     title = "M1: Regional and national indicator"
   )
@@ -254,6 +263,10 @@ p_M2 <- indicator_summary |>
   plot_indicator_uncertainty(
     style = "ribbon",
     interval = "ci95"
+  ) +
+  scale_x_continuous(
+    breaks = year_breaks,
+    labels = year_breaks
   ) +
   ggplot2::labs(
     title = "M2: Regional and national indicator"
