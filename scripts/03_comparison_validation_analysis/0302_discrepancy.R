@@ -24,7 +24,7 @@ source("R/utils_io.R")
 
 # 1) Reading ----------------------------------
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "10km"
+TAG_RESOLUTION <- "20km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L
