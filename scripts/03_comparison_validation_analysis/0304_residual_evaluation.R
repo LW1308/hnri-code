@@ -9,12 +9,24 @@
 # This is to realize the residual test suggested.
 # Pearson residuals. Here specifically some points need clarifying.
 #
-# \hat{\mu}_{s,t} is here interpreted as the approximation
-# of posterior mean value of counts at unit (s,t) under
-# family = nbinomial. Technically the approximation here is calculated by averaging 
-# samples of joint posterior mean value \mu_{s,t}, each of which is formed, 
-# with respect to the corresponding theoretical formula of nbinomial.
-
+#############################################
+# 1. Draw wise mean derivation
+# For each joint posterior draw k, the conditional mean for a specific spatiotemporal unit 
+# is calculated by exponentiating the draw's linear predictor mu^k = exp(eta^k)
+#
+# 2. Draw wise Pearson Residual Computation 
+# The conditional variance is computed individually for each draw using the 
+# NB variance formula V^k = mu^k + (mu^k)^2/size^k. A distinct Pearson residual is then 
+# constructed strictly within that k-th draw using the observed count Y: r^k = (Y-mu^k)/sqrt(V^k)
+#
+# 3. Summarized values for visualization
+# The values plotted on the final maps represent the posterior mean of the 
+# draw-wise Pearson residuals. Rather than calculating a single residual from averaged parameters,
+# this final value is obtained by averaging the K separately computed residuals for each unit
+# across all posterior draws 
+# rhat = (1/K) sum(r^k).
+# 
+##############################################
 # The same principle (making use of corresponding (hyper)parameter samples to evaluate 
 # the theoretical formula to obtain the targeted value's one sample, then averaging across these
 # samples of target) is also applied to
