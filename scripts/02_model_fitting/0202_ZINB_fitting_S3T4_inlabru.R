@@ -16,6 +16,7 @@
 # called 0inflated models, introduction is in 
 # https://www.inla.r-inla-download.org/r-inla.org/doc/likelihood/0inflated.pdf
 # FOR THIS REASON INLA NEEDS UPDATING TO THE TESTING VERSION
+# HERE IN THE STUDY IT IS CHOSEN AS 26.06.08
 # THE LATEST INLA STABLE VERSION INLA 25.10.19 does not support this feature
 
 #

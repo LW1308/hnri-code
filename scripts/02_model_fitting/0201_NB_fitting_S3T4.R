@@ -9,7 +9,7 @@
 # Basic preprocessing is the same as 0101
 ###############################################################
 
-# 1) Loading -----------------------------------------fit_M
+# 1) Loading -----------------------------------------
 suppressPackageStartupMessages(
   {  library(sf)
     library(dplyr)
@@ -25,7 +25,7 @@ suppressPackageStartupMessages(
 
 source("R/utils_io.R")
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "20km"
+TAG_RESOLUTION <- "5km"
 TAG_TIME <- "2016-2025"
 
 grid_path <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
