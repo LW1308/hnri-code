@@ -10,6 +10,7 @@
 # Pearson residuals. Here specifically some points need clarifying.
 #
 #############################################
+# eta below means linear terms
 # 1. Draw wise mean derivation
 # For each joint posterior draw k, the conditional mean for a specific spatiotemporal unit 
 # is calculated by exponentiating the draw's linear predictor mu^k = exp(eta^k)
