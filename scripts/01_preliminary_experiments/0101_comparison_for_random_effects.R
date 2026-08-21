@@ -196,7 +196,8 @@ fit_M <- bru(
 )
 summary(fit_M)
 
-# 0101 will create the items necessary for fixing the mapping
+# 0101 will create the items necessary for fixing the mapping, therefore it needs running first.
+# Probably this will be simplified in the future.
 
 
 
