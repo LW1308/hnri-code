@@ -20,7 +20,7 @@ suppressPackageStartupMessages({
 source("R/utils_region_max_overlap.R")
 
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "20km"
+TAG_RESOLUTION <- "5km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L

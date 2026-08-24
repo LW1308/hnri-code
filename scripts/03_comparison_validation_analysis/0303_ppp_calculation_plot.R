@@ -22,7 +22,7 @@ source("R/utils_io.R")
 source("R/utils_ppc_statistics.R")
 # 1) Reading ----------------------------------
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "20km"
+TAG_RESOLUTION <- "5km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L
