@@ -28,7 +28,7 @@ source("R/utils_io.R")
 # 1) Tags and parameters  -----------------------------------------------
 
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "5km"
+TAG_RESOLUTION <- "10km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L
