@@ -15,7 +15,7 @@ sf::sf_use_s2(FALSE)
 
 # ---- Paths -----
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "10km" #5km, 10km, 20km, corresponding to 0002.
+TAG_RESOLUTION <- "20km" #5km, 10km, 20km, corresponding to 0002.
 TAG_TIME <- "2016-2025"
 
 art_dir <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOLUTION, TAG_TIME)
