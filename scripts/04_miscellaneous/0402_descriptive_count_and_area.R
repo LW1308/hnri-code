@@ -22,7 +22,7 @@ grid_path3 <- file.path("data/processed/grid_and_counts", TAG_COUNTRY, TAG_RESOL
 
 model_df1 <- readRDS(paste0(grid_path1, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION1, "_", TAG_TIME, ".rds"))
 model_df2 <- readRDS(paste0(grid_path2, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION2, "_", TAG_TIME, ".rds"))
-model_df3 <- readRDS(paste0(grid_path3, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION1, "_", TAG_TIME, ".rds"))
+model_df3 <- readRDS(paste0(grid_path3, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION3, "_", TAG_TIME, ".rds"))
 
 
 # Summarizing -------------------------------------------------
