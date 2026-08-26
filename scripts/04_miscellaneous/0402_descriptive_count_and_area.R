@@ -58,8 +58,10 @@ summary_all <- bind_rows(
 
 # Saving ----------------------------------
 save_path <- file.path("data/processed/grid_and_counts", paste0(TAG_RESOLUTION1,"+",TAG_RESOLUTION2,"+",TAG_RESOLUTION3))
+
 dir.create(save_path, showWarnings = FALSE, recursive = TRUE)
 
+save_path  <- file.path(save_path, "descriptive_summary.rds")
 saveRDS(summary_all, save_path)
 
 message("---------------------0402 completed---------------------")
