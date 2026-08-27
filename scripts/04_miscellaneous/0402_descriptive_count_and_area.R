@@ -43,7 +43,7 @@ summary_10km <- make_descriptive_summary(
 )
 
 summary_20km <- make_descriptive_summary(
-  df = model_df2,
+  df = model_df3,
   resolution_label = TAG_RESOLUTION3,
   count_col = "n_events",
   grid_id_col = "grid_id",
