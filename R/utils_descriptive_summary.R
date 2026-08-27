@@ -21,6 +21,7 @@ make_descriptive_summary <- function(
       resolution = resolution_label,
       n_obs = n(),
       zero_pct = 100 * mean(.data[[count_col]] == 0, na.rm = TRUE),
+      low_pct = 100 * mean(.data[[count_col]] <= 1, na.rm = TRUE), # 0 or 1
       
       q1 = quantile(.data[[count_col]], 0.25, na.rm = TRUE),
       median = median(.data[[count_col]], na.rm = TRUE),
@@ -48,6 +49,10 @@ make_descriptive_summary <- function(
     summarise(
       n_grids = n(),
       area_min = min(.data[[area_col]], na.rm = TRUE),
+      area_q1 = quantile(.data[[area_col]], 0.25, na.rm = TRUE),
+      area_median = median(.data[[area_col]], na.rm = TRUE),
+      area_q3 = quantile(.data[[area_col]], 0.75, na.rm = TRUE),
+      area_max = max(.data[[area_col]], na.rm = TRUE),
       area_mean = mean(.data[[area_col]], na.rm = TRUE),
       area_sd = sd(.data[[area_col]], na.rm = TRUE)
     )

@@ -24,6 +24,9 @@ model_df1 <- readRDS(paste0(grid_path1, "/model_df_initial_", TAG_COUNTRY, "_", 
 model_df2 <- readRDS(paste0(grid_path2, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION2, "_", TAG_TIME, ".rds"))
 model_df3 <- readRDS(paste0(grid_path3, "/model_df_initial_", TAG_COUNTRY, "_", TAG_RESOLUTION3, "_", TAG_TIME, ".rds"))
 
+#grid1 <- readRDS(file.path(grid_path1,"grid_with_spatial_id.rds"))
+#grid2 <- readRDS(file.path(grid_path2,"grid_with_spatial_id.rds"))
+#grid3 <- readRDS(file.path(grid_path3,"grid_with_spatial_id.rds"))
 
 # Summarizing -------------------------------------------------
 summary_5km <- make_descriptive_summary(
