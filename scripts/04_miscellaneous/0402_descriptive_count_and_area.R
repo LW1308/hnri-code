@@ -57,12 +57,14 @@ summary_all <- bind_rows(
 )
 
 # Saving ----------------------------------
-save_path <- file.path("data/processed/grid_and_counts", paste0(TAG_RESOLUTION1,"+",TAG_RESOLUTION2,"+",TAG_RESOLUTION3))
+save_path0 <- file.path("data/processed/grid_and_counts", paste0(TAG_RESOLUTION1,"+",TAG_RESOLUTION2,"+",TAG_RESOLUTION3))
 
-dir.create(save_path, showWarnings = FALSE, recursive = TRUE)
+dir.create(save_path0, showWarnings = FALSE, recursive = TRUE)
 
-save_path  <- file.path(save_path, "descriptive_summary.rds")
+save_path  <- file.path(save_path0, "descriptive_summary.rds")
+excel_path <- file.path(save_path0, "descriptive_summary.csv")
 saveRDS(summary_all, save_path)
+write.csv(summary_all, excel_path, row.names = FALSE)
 
 message("---------------------0402 completed---------------------")
 message(paste0("data saved in: ", save_path))
