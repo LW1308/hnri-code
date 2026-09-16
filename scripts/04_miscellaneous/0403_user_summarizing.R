@@ -22,7 +22,7 @@ OUTPUT_DIR <- "data/processed/sampling-events-selected/user-stats"
 
 dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
-YEAR_MIN <- 2019L
+YEAR_MIN <- 2016L
 YEAR_MAX <- 2025L
 
 # Leave these as NULL to identify the columns automatically.
@@ -245,9 +245,4 @@ ggsave(
 print(reporter_counts)
 message("CSV saved to: ", csv_path)
 message("Bar chart saved to: ", plot_path)
-
-
-
-
-
 
