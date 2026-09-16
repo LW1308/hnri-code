@@ -36,7 +36,27 @@ make_descriptive_summary <- function(
       nonzero_sd = sd(
         .data[[count_col]][.data[[count_col]] > 0],
         na.rm = TRUE
-      )
+      ),
+      
+      nonzero_q1 = quantile(
+        .data[[count_col]][.data[[count_col]] > 0],
+        probs = 0.25,
+        na.rm = TRUE
+      ),
+      
+      nonzero_median = median(
+        .data[[count_col]][.data[[count_col]] > 0],
+        na.rm = TRUE
+      ),
+      
+      
+      
+      nonzero_q3 = quantile(
+        .data[[count_col]][.data[[count_col]] > 0],
+        probs = 0.75,
+        na.rm = TRUE
+      ) 
+      
     )
   
   

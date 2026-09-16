@@ -4,6 +4,8 @@
 # To generate a descriptive table for data under scales of 5km, 10km and 20km.
 # Y_{s,t}: scale, #entry, 0-proportion, Q1(0.25 quantile), median, Q3(0.75 quantile), max, mean(non-zeros), sd(non-zeros)
 # A_s: scale, min, mean, sd
+#
+# NEW: non-zero Q1 median Q3 of Y_{s,t}
 # here in the script, 5,10,20km need running first.
 #
 ###########################################
