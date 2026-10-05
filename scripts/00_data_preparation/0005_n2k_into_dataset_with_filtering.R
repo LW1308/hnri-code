@@ -94,7 +94,7 @@ calc_n2k_raw_one_year_raster <- function(grid_sf,
   message("Extracting Natura2000 raster values by grid for year ", year)
   
   # Extract mean value inside each grid cell
-  # If raster is 0/1, mean is roughly the proportion of raster cells covered by N2K
+  # If raster is 0/1, mean is roughly the proportion of raster cells covered by N2K, this is to get n2k_raw_rat
   
   ext <- terra::extract(
     r_n2k,
