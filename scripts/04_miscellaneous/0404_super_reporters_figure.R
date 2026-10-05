@@ -115,9 +115,104 @@ ggplot(df,aes(x=super_reporters)) +
 ggplot(df[df$super_reporters>0,],aes(x=super_reporters)) +
   geom_histogram()
 
-## combine the information
-ggplot(df,aes(x=n_unique_observers,y=shannon_entropy)) +
-  geom_point(alpha=0.3,col="blue") +
+
+## Pick one example point
+example_point <- df |>
+  filter(super_reporters > 0) |>
+  slice_max(super_reporters, n = 1)
+
+
+# for good appearace
+cap_width <- 0.6
+## combine the information, Final Figure
+p <- ggplot(df,aes(x=n_unique_observers,y=shannon_entropy)) +
+  
+  # observed Shannon Entropy
+  geom_point(alpha=0.3, aes(colour = "Observed Shannon entropy")) +
   #geom_point(data=df[df$super_reporters>1,],alpha=0.3,col="green") +
-  geom_line(data=df_even,aes(x=n,y=H),col='red')
+
+  # maximum/even Shannon entropy
+  geom_line(data=df_even,aes(x=n,y=H, colour = "Maximum Shannon entropy"), linewidth = 1) +
+  
+  # one vertical segment
+  geom_segment(
+    data = example_point,
+    aes(
+      x = n_unique_observers,
+      xend = n_unique_observers,
+      y = shannon_entropy,
+      yend = H_even,
+      colour = "Example of super reporter effect"
+    ),
+    inherit.aes = FALSE,
+    linewidth = 0.7,
+    linetype = "dashed"
+  ) +
+  
+  # lower horizontal cap
+  geom_segment(
+    data = example_point,
+    aes(
+      x = n_unique_observers - cap_width,
+      xend = n_unique_observers + cap_width,
+      y = shannon_entropy,
+      yend = shannon_entropy,
+      colour = "Example of super reporter effect"
+    ),
+    inherit.aes = FALSE,
+    linewidth = 0.7
+  ) +
+  
+  # upper horizontal cap
+  geom_segment(
+    data = example_point,
+    aes(
+      x = n_unique_observers - cap_width,
+      xend = n_unique_observers + cap_width,
+      y = H_even,
+      yend = H_even,
+      colour = "Example of super reporter effect"
+    ),
+    inherit.aes = FALSE,
+    linewidth = 0.7
+  ) +
+  
+  
+  
+  
+  # legend colours
+  scale_colour_manual(
+    values = c(
+      "Observed Shannon entropy" = "blue",
+      "Maximum Shannon entropy" = "red",
+      "Example of super reporter effect" = "black"
+    ),
+    breaks = c(
+      "Observed Shannon entropy",
+      "Maximum Shannon entropy",
+      "Example of super reporter effect"
+    )
+  ) +
+  
+  # axis titles + legend title
+  labs(
+    x = "Number of unique observers",
+    y = "Shannon entropy",
+    colour = NULL
+  ) +
+  
+  theme_classic() +
+  
+  theme(
+    legend.position = "right"
+  )
+
+p
+
+# 7) Save ------------------------------
+ggsave(filename = "outputs/figures/super_reporters_illustration.png",
+       plot = p,
+       width = 7,
+       height = 5,
+       dpi = 300)
 
