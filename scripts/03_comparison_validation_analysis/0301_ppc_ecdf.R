@@ -10,6 +10,7 @@
 # generated based on 100 sets of (hyper)parameters (JOINTLY) drawn from 
 # posterior distribution approximated by the models.
 #
+# Separated 04xx file created for figures for submission
 #################################################################
 suppressPackageStartupMessages({
   library(dplyr)

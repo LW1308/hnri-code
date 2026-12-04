@@ -8,7 +8,7 @@
 #
 # Bar charts will be plotted and saved.
 #
-# This is based on 0301 and not very automated. 
+# This is based on 0301 and not very automated. Corrected for submission.
 #
 ####################################################
 suppressPackageStartupMessages({
@@ -22,7 +22,7 @@ source("R/utils_io.R")
 source("R/utils_ppc_statistics.R")
 # 1) Reading ----------------------------------
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "20km"
+TAG_RESOLUTION <- "10km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L
@@ -186,16 +186,19 @@ p_ppp <- ggplot(
   ) +
   
   ggplot2::labs(
-    title = "Posterior predictive p-values",
-    subtitle = paste0(
-      "PPP: proportion of replicated statistics ",
-      "greater than or equal to the observed statistic"
-    ),
+    #title = "Posterior predictive p-values",
+    title = NULL,
+    #subtitle = paste0(
+    #  "PPP: proportion of replicated statistics ",
+    #  "greater than or equal to the observed statistic"
+    #),
+    subtitle = NULL,
     x = "Test statistic",
     y = "PPP",
     fill = "Model",
-    caption = "The dashed horizontal line marks PPP = 0.5."
-  ) +
+    #caption = "The dashed horizontal line marks PPP = 0.5."
+    caption = NULL
+    ) +
   
   ggplot2::theme_minimal(
     base_size = 14
@@ -250,11 +253,11 @@ ggsave(
     paste0(
       "posterior_predictive_p_values_",
       N_DRAWS,
-      "_draws.png"
+      "_draws_submission.png"
     )
   ),
   plot = p_ppp,
-  width = 9,
+  width = 8,
   height = 6,
   dpi = 300
 )

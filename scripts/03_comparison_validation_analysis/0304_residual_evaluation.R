@@ -37,6 +37,9 @@
 # Some valuable (interim) results are saved for possible future/reproducing the result. 
 # family = "nbinomial"
 #
+#######################################################
+# A new script is created for plots appropriate to be submitted in 04
+#
 ###########################################
 
 suppressPackageStartupMessages({

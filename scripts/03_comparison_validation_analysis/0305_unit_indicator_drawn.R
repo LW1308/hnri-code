@@ -11,6 +11,7 @@
 # Then the map of mean values can be calculated based on samples.
 # 100 samples -> Example
 #
+# Plot remake for submission is in a separate script 0407. 
 #
 ############################################################
 suppressPackageStartupMessages({

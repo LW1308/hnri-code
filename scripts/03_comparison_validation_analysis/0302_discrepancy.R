@@ -10,7 +10,7 @@
 # 
 # The plot is made and saved.
 #
-# This is not very automated.
+# This is not very automated. Converted for submission
 ######################################################
 
 suppressPackageStartupMessages({
@@ -24,7 +24,7 @@ source("R/utils_io.R")
 
 # 1) Reading ----------------------------------
 TAG_COUNTRY <- "SWE"
-TAG_RESOLUTION <- "20km"
+TAG_RESOLUTION <- "10km"
 TAG_TIME <- "2016-2025"
 
 N_DRAWS <- 100L
@@ -337,7 +337,14 @@ p_discrepancy <- ggplot(
     )
   )
     
-#p_discrepancy
+p_discrepancy <- p_discrepancy + 
+  labs(
+    title = NULL,
+    subtitle = NULL,
+    caption = NULL
+  )
+
+
 
 # 8) Save results ----------------------------------------------------
 
@@ -371,7 +378,7 @@ ggplot2::ggsave(
     paste0(
       "posterior_predictive_zero_proportion_discrepancy_",
       N_DRAWS,
-      "_draws.png"
+      "_draws_submission.png"
     )
   ),
   plot = p_discrepancy,

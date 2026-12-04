@@ -7,6 +7,9 @@
 # 
 # Regional and national draw-wise indicators 
 #
+# Converted in order to remake plots for submission
+# REPLOT_ONLY TRUE means we do not need to allocate regions again
+#
 ###########################################
 
 suppressPackageStartupMessages({
@@ -26,6 +29,7 @@ TAG_TIME <- "2016-2025"
 N_DRAWS <- 100L
 KEEP_THRESHOLD <- 0.999
 
+REPLOT_ONLY <- TRUE # remake part 
 
 # 1) Paths -----------------------------------------
 
@@ -70,7 +74,27 @@ dir.create(
 )
 
 # 2) Read data ----------------------------------------------------------
-
+# if it already exists we only want a new figure
+# we dont need to run everything again
+if (REPLOT_ONLY) {
+  
+  summary_file <- file.path(
+    output_path,
+    paste0(
+      "Overlaping_regional_national_indicator_summary_",
+      N_DRAWS,
+      ".rds"
+    )
+  )
+  
+  if (!file.exists(summary_file)) {
+    stop("Existing summary file not found", summary_file)
+  }
+  
+  indicator_summary <- readRDS(summary_file)
+  
+} else {
+  
 grid_used <- readRDS(
   file.path(
     grid_path,
@@ -238,7 +262,13 @@ saveRDS(
   )
 )
 
+
+} # END REPLOT computing LOOP
+
 # 6) Plotting -------------------------
+year_breaks <- sort(unique(indicator_summary$year)) #no matter
+# if we recalculate or load existing file, we use the corresponding table for years here
+
 p_M1 <- indicator_summary |>
   dplyr::filter(
     model == "M1"
@@ -253,7 +283,9 @@ p_M1 <- indicator_summary |>
   ) +
   
   ggplot2::labs(
-    title = "M1: Regional and national indicator"
+    title = NULL,
+    subtitle = NULL,
+    caption = NULL
   )
 
 p_M2 <- indicator_summary |>
@@ -269,14 +301,16 @@ p_M2 <- indicator_summary |>
     labels = year_breaks
   ) +
   ggplot2::labs(
-    title = "M2: Regional and national indicator"
+    title = NULL,
+    subtitle = NULL,
+    caption = NULL
   )
 
 
 ggplot2::ggsave(
   filename = file.path(
     figure_path,
-    paste0("Overlaping_regional_national_indicator_M1_", N_DRAWS, "draws_",TAG_RESOLUTION,".png")
+    paste0("Overlaping_regional_national_indicator_M1_", N_DRAWS, "draws_",TAG_RESOLUTION,"_submission.png")
   ),
   plot = p_M1,
   width = 9,
@@ -288,7 +322,7 @@ ggplot2::ggsave(
 ggplot2::ggsave(
   filename = file.path(
     figure_path,
-    paste0("Overlaping_regional_national_indicator_M2_", N_DRAWS, "draws_",TAG_RESOLUTION,".png")
+    paste0("Overlaping_regional_national_indicator_M2_", N_DRAWS, "draws_",TAG_RESOLUTION,"_submission.png")
   ),
   plot = p_M2,
   width = 9,
@@ -296,3 +330,4 @@ ggplot2::ggsave(
   dpi = 300,
   bg = "white"
 )
+
