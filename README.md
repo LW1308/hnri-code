@@ -9,19 +9,13 @@ The study concerns bird observation activity in Sweden and its potential use in 
 - `R/`: Reusable R functions
 - `scripts/`: Analysis scripts for data preparation, modelling and comparison, and post-processing
 - `data/`: Directories for raw, interim, and processed data; data files are not currently included
-- `outputs/`: **NOT INCLUDED YET**
 - `renv/`: **NOT COMPLETED YET** Information of environments for computation
 
 ## Analysis workflow
 The scripts written in `scripts/` should be run in numerical order from 00xx to 04xx. This process will produce the results shown in the manuscript. 
 
-## Data and saved outputs
-### Data files
-**Data files are not currently included in `data/` yet.** The README.md file within its subdirectories provides additional information.
-
-**An inventory of data sources, versions or extraction dates, access procedures, and dataset-specific redistribution conditions remains to be completed.**
-### Saved outputs
-**NOT INCLUDED YET, WILL BE INCLUDED IF NECESSARY.**
+## Data files
+Data files are not currently included in `data/` due to different reasons. The README.md file within its subdirectories provides additional information.
 
 ## Computational environment and reproducibility
 ### Original computation
@@ -33,7 +27,6 @@ Floating-point arithmetic and parallel numerical computation can produce differe
 
 ## Documentation to complete before public release
 - Double check the comments in the scripts
-- Document data sources, access arrangements, and redistribution conditions
 - check OUTPUTS(if, which) and renv(Linux, Windows)
 - Fill in all readme files
 - ADD Licenses.
