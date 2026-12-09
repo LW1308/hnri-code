@@ -29,7 +29,7 @@ TAG_TIME <- "2016-2025"
 N_DRAWS <- 100L
 KEEP_THRESHOLD <- 0.999
 
-REPLOT_ONLY <- TRUE # remake part 
+REPLOT_ONLY <- TRUE # remake part, if not generated then FALSE 
 
 # 1) Paths -----------------------------------------
 

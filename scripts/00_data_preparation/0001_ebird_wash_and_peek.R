@@ -1,7 +1,10 @@
+############################################################################
 # 0001_ebird_wash_and_peek.R
 # To wash the country out of raw eBird txt, It is the sampling event raw data
 # Take a look at the scope and range of eBird
 # Sweden is taken as an example
+##############################################################################
+
 
 library(duckdb)
 library(DBI)
