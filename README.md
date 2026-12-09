@@ -39,7 +39,3 @@ The collected server records have not been independently verified against the en
 ### Numerical reproducibility
 Floating-point arithmetic and parallel numerical computation can produce differences between repeated model fits. Exact numerical identity(for example WAIC) across runs or computing environments is therefore not guaranteed. However, differences in model summaries or model-comparison criteria should not automatically/simply be attributed to threading. *`R/utils_io.R` helps to save results within one same workflow run to keep reproducibility, in case one wants to go back while one operates in a workflow run.*
 
-## Documentation to complete before public release
-- Double check the comments in the scripts
-- ADD Licenses.
-
