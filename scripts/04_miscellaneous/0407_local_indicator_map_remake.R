@@ -1,7 +1,7 @@
 #########################################
-# 0407_local_residual_map_remake.R
+# 0407_local_indicator_map_remake.R
 #
-# summarize local residuals from existing file
+# summarize local indicators from existing file
 # No sampling nor calculating again
 # Do not import INLA/inlabru
 #
